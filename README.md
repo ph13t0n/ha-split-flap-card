@@ -4,28 +4,27 @@
 
 A mechanical split-flap display card for Home Assistant dashboards. Designed for Lovelace, HACS, transit-style information boards, kiosks and high-contrast status displays.
 
-> **Latest release candidate:** `v1.0.0`  
-> **Release status:** Review required — not yet published.  
-> This branch contains the proposed v1.0.0 feature set. Install a tagged release only after it has been approved and published.
+> **v1.0.0 release candidate — prepared for publication**  
+> This is a substantial update to animation timing, flap traversal and visual content. The release will become available through HACS/Marketplace after PR #13 is approved and the GitHub Release is published.
 
-## Features
+## v1.0.0 release highlights
 
-- Static text, Home Assistant entity state, entity attributes and browser clock sources.
-- Three display data types: `text`, `char` and `icon`.
-- Grapheme-safe single-character mode, including combined accents and emoji sequences.
-- A bundled library of 43 monochrome Material Design Icons from Pictogrammers.
-- Visual icon picker grouped into Transport, Library, Arrows, Shapes and Values.
-- Local inline SVG rendering; no icon API, external request or runtime icon dependency.
-- Random or charset-ordered intermediate flap sequences.
-- Separate cycling pools for letters, digits, symbols and icons.
-- Configurable total cycle duration in `HH:MM:SS:MS` format.
-- Configurable number of random intermediate flips.
-- Optional fixed-segment pagination with word-aware wrapping or character chunks.
-- Configurable page interval and page-loop behavior.
-- Configurable flap duration and left-to-right segment cascade.
-- Built-in themes, font presets, frame styles and split-flap depth settings.
-- Visual editor and local support diagnostics.
-- Self-contained HACS root distribution file.
+### Configurable split-flap timer
+Set the total duration of a complete flap transition with `cycle_duration` and independently choose the number of intermediate values with `cycle_count`. The duration is distributed across the intermediate sequence and final target.
+
+### Random and Ordered cycling
+Choose `cycle_mode: random` for varied intermediate values or `cycle_mode: ordered` to traverse the selected character set in sequence. Letters, digits, symbols and icons use their own matching pools.
+
+### 43 integrated Material Design Icons
+Icons are now a native content type with `data_type: icon`. The visual editor includes a picker with five groups: Transport, Library, Arrows, Shapes and Values. Icons are bundled locally and rendered as monochrome SVGs.
+
+### More improvements
+- `data_type: char` displays one complete Unicode grapheme in a single flap slot.
+- Grapheme-safe handling supports combining accents and joined emoji sequences.
+- Pagination, word-aware wrapping and fixed character chunks.
+- Existing text, entity, clock, theme, charset and frame configurations remain supported.
+
+**[Read the complete v1.0.0 release notes](docs/releases/v1.0.0.md).**
 
 ## Installation
 
