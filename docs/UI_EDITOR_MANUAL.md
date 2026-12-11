@@ -100,7 +100,7 @@ Default behavior:
 - Total cycle time: **00:00:01:000**
 - Random intermediate flips: **8**
 
-Letter transitions use only letters from the selected charset. Digit transitions use 0–9. Symbol transitions use the selected symbol set. Icon transitions use the bundled icon library.
+Letter transitions use only letters from the selected charset. Digit transitions use 0–9. Symbol transitions use the selected symbol set. Icon transitions use the bundled icon library. Transitions between different content types are direct.
 
 The configured total cycle time is distributed over the intermediate values and final target. A direct flip occurs when intermediate cycling is disabled or the content type cannot be cycled.
 
