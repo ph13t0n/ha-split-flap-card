@@ -1,10 +1,11 @@
 {
   "name": "ha-split-flap-card",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "A split-flap display card for Home Assistant dashboards.",
   "type": "module",
   "private": true,
   "scripts": {
-    "check": "node --check ha-split-flap-card.js"
+    "check": "node --check ha-split-flap-card.js && node --check src/ha-split-flap-card.js && node --check dist/ha-split-flap-card.js",
+    "test": "node --test"
   }
 }
