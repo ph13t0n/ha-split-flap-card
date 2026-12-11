@@ -402,8 +402,8 @@ class HASplitFlapCard extends HTMLElement {
     const sequence = this._config.cycle_chars === false ? [next] : this._cycleSequence(previous, next);
     const stagger = this._num(this._config.flip_stagger, 25, 0, 250) * index;
     const duration = this._cycleDurationMs();
-    const step = sequence.length > 1 ? duration / sequence.length : duration;
-    const flapDuration = Math.max(80, Math.min(this._num(this._config.flip_duration, 460, 120, 2000), step));
+    const step = sequence.length > 1 ? duration / sequence.length : 0;
+    const flapDuration = sequence.length > 1 ? Math.max(20, Math.min(this._num(this._config.flip_duration, 460, 120, 2000), step)) : this._num(this._config.flip_duration, 460, 120, 2000);
     tile.style.setProperty("--sfc-flip-duration", flapDuration + "ms");
     tile.style.setProperty("--sfc-flip-delay", "0ms");
     const timers = [];
@@ -412,7 +412,7 @@ class HASplitFlapCard extends HTMLElement {
         this._setTileChar(tile, character, this._config.animation !== false);
         const active = this._cycleTimers.get(index) || [];
         this._cycleTimers.set(index, active.filter(item => item !== timer));
-      }, stagger + Math.round((stepIndex + 1) * step));
+      }, stagger + (sequence.length > 1 ? Math.round((stepIndex + 1) * step) : 0));
       timers.push(timer);
     });
     this._cycleTimers.set(index, timers);
