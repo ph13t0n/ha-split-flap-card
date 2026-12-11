@@ -46,8 +46,8 @@ The proposed first major stable release. This release candidate is submitted for
 
 ### Verification status
 
-- Automated JavaScript syntax check: pending final release-candidate run.
-- Automated runtime tests: pending final release-candidate run.
+- Automated JavaScript syntax check: passed in GitHub Actions for the synchronized v1.0.0 runtime files.
+- Automated runtime tests: passed in GitHub Actions.
 - HACS validation: pending.
 - Home Assistant visual and functional testing: requires release-candidate review.
 - CodeQL/security alert review: must be confirmed before publication.
