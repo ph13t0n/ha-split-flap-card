@@ -32,6 +32,7 @@ The proposed first major stable release. This release candidate is submitted for
 - Digit-to-digit transitions use only digits 0–9.
 - Symbol-to-symbol transitions use only the selected symbol set.
 - Icon-to-icon transitions use only the bundled MDI icon library.
+- Transitions between different content types flip directly to the target.
 - The total cycle duration is distributed across intermediate values and the final target.
 - The root runtime, `src` source and `dist` distribution are synchronized.
 - Package and runtime version metadata are updated to `1.0.0`.
