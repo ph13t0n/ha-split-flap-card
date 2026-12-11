@@ -169,6 +169,7 @@ flip_stagger: 25
 - `cycle_mode: random` chooses intermediate values from the same content-type pool as the target.
 - `cycle_mode: ordered` follows the relevant pool in its defined order.
 - Letters cycle through letters, digits through digits, symbols through symbols and icons through the bundled icon library.
+- Transitions between different content types flip directly to the target.
 - `cycle_duration` is the total time for the intermediate sequence and final target on each flap.
 - `cycle_count` controls the number of intermediate values in Random mode (0–40).
 - `cycle_chars: false` performs a direct flip to the target.
