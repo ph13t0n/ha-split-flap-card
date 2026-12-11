@@ -13,10 +13,10 @@
   <a href="https://github.com/ph13t0n/ha-split-flap-card/issues"><img alt="Issues" src="https://img.shields.io/github/issues/ph13t0n/ha-split-flap-card"></a>
 </p>
 
-> **Latest recommended version:** `v0.1.0`  
-> **Status:** Stable public release  
-> **What changed:** promotes the validated beta runtime to stable, keeps the polished editor, built-in themes, frame controls, support diagnostics, `HH:mm:ss` clock default and improved split-flap motion.  
-> [Read release notes →](https://github.com/ph13t0n/ha-split-flap-card/releases/tag/v0.1.0)
+> **Latest recommended version:** `v0.2.0`  
+> **Status:** Feature release  
+> **What changed:** adds fixed-segment pagination, word-aware wrapping, configurable page timing, mechanical flip timing and in-place tile updates.  
+> [Read release notes →](https://github.com/ph13t0n/ha-split-flap-card/releases/tag/v0.2.0)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ph13t0n/ha-split-flap-card/main/docs/assets/images/split-flap-card-beta-preview.svg" alt="Split-Flap Card preview" width="100%">
@@ -24,13 +24,13 @@
 
 ## Status
 
-> **Status:** Stable — `v0.1.0`
+> **Status:** Feature release — `v0.2.0`
 
 Split-Flap Card is a Home Assistant Lovelace custom card that renders static text, entity states, entity attributes and a browser-based clock as a mechanical split-flap display.
 
 The visual direction is inspired by mechanical transit displays, airport signage, railway information boards and high-contrast wayfinding systems.
 
-`v0.1.0` is the first stable public release after the validated beta series. It focuses on a reliable HACS installation path, a usable visual editor, built-in themes, support diagnostics and a polished split-flap display experience.
+`v0.2.0` builds on the stable `v0.1.0` release with optional pagination for fixed-segment displays, configurable page and flap timing, a locked display height and in-place tile updates.
 
 ## Features
 
@@ -38,6 +38,12 @@ The visual direction is inspired by mechanical transit displays, airport signage
 - Entity state mode.
 - Entity attribute mode.
 - Browser clock mode.
+- Optional automatic pagination for fixed-segment text and entity displays.
+- Word-aware page wrapping with hyphenation of long words.
+- Character-based page chunks when `page_wrap: char` is selected.
+- Configurable page interval and page-loop behavior.
+- Configurable flap duration, cascade timing and character-cycle interval.
+- Fixed display-shell height and in-place tile updates to reduce layout movement.
 - Self-contained HACS-loaded root file.
 - Direct registration of `custom:split-flap-card`.
 - Direct registration of the visual editor.
@@ -86,7 +92,7 @@ The visual editor exposes the most important configuration fields while keeping 
 
 The editor includes display frame controls, decorative screws, split-flap layer/depth options, font presets and a compact theme preview.
 
-Larger additions such as a full Theme Library, Cloudflare Pages gallery, Saved Looks, additional animation modes and major source refactoring are planned after `v0.1.0`.
+A full Theme Library, Cloudflare Pages gallery, Saved Looks and community theme sharing remain future work.
 
 ## Installation
 
@@ -129,7 +135,7 @@ type: module
 For manual testing after updates, change the cache query:
 
 ```yaml
-url: /local/ha-split-flap-card.js?v=0.1.0
+url: /local/ha-split-flap-card.js?v=0.2.0
 type: module
 ```
 
@@ -138,7 +144,7 @@ type: module
 Tagged release CDN:
 
 ```text
-https://cdn.jsdelivr.net/gh/ph13t0n/ha-split-flap-card@v0.1.0/ha-split-flap-card.js
+https://cdn.jsdelivr.net/gh/ph13t0n/ha-split-flap-card@v0.2.0/ha-split-flap-card.js
 ```
 
 ## Basic usage
@@ -220,6 +226,24 @@ decorative_screws: true
 display_depth: recessed
 ```
 
+## Pagination example
+
+```yaml
+type: custom:split-flap-card
+source: entity
+entity: input_text.split_flap_message
+segments_mode: manual
+segments: 10
+overflow_mode: paginate
+page_wrap: word
+page_interval: 4000
+page_loop: true
+flip_duration: 380
+flip_stagger: 30
+cycle_chars: true
+step_interval: 45
+```
+
 ## Configuration
 
 | Option | Type | Default | Description |
@@ -232,6 +256,16 @@ display_depth: recessed
 | `clock_tick_interval` | number | `1000` | Clock update interval in milliseconds |
 | `segments_mode` | string | `auto` | `auto` follows output length, `manual` uses fixed segment count |
 | `segments` | number | `16` | Number of displayed segments when manual mode is used |
+| `overflow_mode` | string | `truncate` | `truncate` clips at the segment count; `paginate` cycles through pages (manual mode) |
+| `page_wrap` | string | `word` | `word` keeps words together and hyphenates long words; `char` uses fixed character chunks |
+| `page_interval` | number | `3500` | Pause between pages in milliseconds (500–60000) |
+| `page_loop` | boolean | `true` | Loop to page one or stop on the last page |
+| `animation` | boolean | `true` | Enable mechanical flap animation |
+| `initial_animation` | boolean | `true` | Animate the first display render |
+| `cycle_chars` | boolean | `true` | Step through intermediate charset characters |
+| `flip_duration` | number | `460` | Flap animation duration in milliseconds (120–2000) |
+| `flip_stagger` | number | `25` | Per-segment left-to-right cascade delay in milliseconds (0–250) |
+| `step_interval` | number | `55` | Delay between intermediate characters in milliseconds (15–500) |
 | `language` | string | `sv` | Language hint |
 | `charset` | string | `sv` | `en`, `sv`, `nordic`, `western`, `weather`, `weather_sv`, `extended`, `custom` |
 | `custom_charset` | string | — | Custom charset when using `charset: custom` |
