@@ -341,6 +341,7 @@ class HASplitFlapCard extends HTMLElement {
   }
   _cycleSequence(from, to) {
     if (from === to) return [to];
+    if (this._cycleType(from) !== this._cycleType(to)) return [to];
     const pool = this._cyclePool(to);
     if (!pool.length) return [to];
     const iconMode = this._cycleType(to) === "icon";
