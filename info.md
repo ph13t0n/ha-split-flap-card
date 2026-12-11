@@ -1,10 +1,22 @@
 # Split-Flap Card
 
-A stable Home Assistant Lovelace custom card for mechanical split-flap displays.
+A Home Assistant Lovelace custom card for mechanical split-flap displays.
 
-## Version
+## v1.0.0 highlights
 
-`1.0.0` — release candidate pending review and publication.
+Version 1.0.0 introduces three substantial upgrades:
+
+- **Configurable split-flap timer:** control the total transition duration and the number of intermediate flips independently.
+- **Random or Ordered cycling:** choose varied random transitions or predictable traversal through the selected character set.
+- **43 integrated Material Design Icons:** use icons as a native display content type, with a visual editor picker.
+
+Also includes Unicode grapheme-safe character mode, type-specific cycling pools, pagination improvements and visual editor refinements.
+
+The v1.0.0 release notes are maintained in [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md). The GitHub Release body will carry the same notes for Home Assistant's update dialog when the release is published.
+
+## Version status
+
+`1.0.0` — release candidate prepared; publication follows approval of PR #13.
 
 ## Features
 
