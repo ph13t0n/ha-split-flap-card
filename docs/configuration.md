@@ -79,7 +79,7 @@ data_type: icon
 icon: mdi:train
 ```
 
-The `icon` value must match one of the 43 bundled icon keys. The visual editor provides a searchable-by-category visual picker. Icons are embedded as local monochrome SVG path data and inherit the card text color. No external icon service is used.
+The `icon` value must match one of the 43 bundled icon keys. The visual editor provides a grouped visual picker. Icons are embedded as local monochrome SVG path data and inherit the card text color. No external icon service is used.
 
 See [Icon Library](icon-tokens.md) for the complete selection.
 
