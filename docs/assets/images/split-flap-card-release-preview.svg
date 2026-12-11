@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Split-Flap Card v1.0.0 release preview</title>
+  <desc id="desc">Release preview for Split-Flap Card v1.0.0, featuring configurable flap timing, random and ordered cycling, and integrated Material Design Icons.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050b0e"/><stop offset="1" stop-color="#111d23"/></linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111d23"/><stop offset="1" stop-color="#030303"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3336"/><stop offset="1" stop-color="#171d20"/></linearGradient>
+    <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12171a"/><stop offset="1" stop-color="#050708"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#000" flood-opacity="0.55"/></filter>
+    <g id="tile"><rect width="70" height="116" rx="12" fill="#0b0b0b" stroke="#333"/><rect width="70" height="58" rx="12" fill="url(#top)"/><rect y="58" width="70" height="58" rx="12" fill="url(#bottom)"/><rect y="57" width="70" height="3" fill="#010101"/></g>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="60" y="60" width="1080" height="510" rx="42" fill="url(#panel)" stroke="#263942" stroke-width="3" filter="url(#shadow)"/>
+  <text x="110" y="132" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="54" font-weight="900" fill="#f5f7f9" letter-spacing="1">SPLIT-FLAP CARD</text>
+  <text x="112" y="174" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#f7d53b">v1.0.0 · Home Assistant Lovelace custom card</text>
+  <g transform="translate(110 245)">
+    <rect x="0" y="0" width="980" height="190" rx="28" fill="#030303" stroke="#263942" stroke-width="2"/>
+    <g transform="translate(209 38)">
+      <use href="#tile" x="0"/><use href="#tile" x="82"/><use href="#tile" x="164"/><use href="#tile" x="246"/><use href="#tile" x="328"/><use href="#tile" x="410"/><use href="#tile" x="492"/>
+      <g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="70" font-weight="900" fill="#f7d53b" text-anchor="middle">
+        <text x="35" y="80">R</text><text x="117" y="80">E</text><text x="199" y="80">L</text><text x="281" y="80">E</text><text x="363" y="80">A</text><text x="445" y="80">S</text><text x="527" y="80">E</text>
+      </g>
+    </g>
+    <g transform="translate(825 79)" fill="none" stroke="#f7d53b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="0" r="13"/><path d="M0 -7 V0 L6 4"/>
+      <path d="M34 -7 A13 13 0 0 1 57 0 M57 0 L57 -8 M57 0 L49 0"/>
+      <path d="M34 7 A13 13 0 0 1 11 0 M11 0 L11 8 M11 0 L19 0"/>
+    </g>
+  </g>
+  <text x="110" y="512" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#b9c6cf">Configurable timer · Random / Ordered cycling · 43 integrated icons</text>
+</svg>
