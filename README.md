@@ -1,5 +1,7 @@
 # Split-Flap Card
 
+![Split-Flap Card primary logo](docs/assets/logo/split-flap-card-primary-logo.svg)
+
 A mechanical split-flap display card for Home Assistant dashboards. Designed for Lovelace, HACS, transit-style information boards, kiosks and high-contrast status displays.
 
 > **Latest release candidate:** `v1.0.0`  
