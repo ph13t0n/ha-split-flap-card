@@ -1,39 +1,42 @@
 # UI Editor Manual
 
-This manual describes the Split-Flap Card visual editor as it exists in the current beta.
+This manual describes the Split-Flap Card visual editor and YAML options in **v0.2.0**.
 
-## UI editor manual
+## Content and pagination
 
-The editor exposes the most common card options directly in the Home Assistant visual editor.
+Use **Source** to choose what the card displays:
 
-Advanced styling options can still be edited directly in YAML.
+- **Text** — fixed text from the card configuration.
+- **Entity / Sensor** — an entity state or one of its attributes.
+- **Clock** — a browser-side clock using the selected format.
 
-## Content
+Choose **Segments mode**:
 
-Use **Source** to choose what the card should display.
+- **Auto** — the number of segments follows the normalized output length.
+- **Manual** — use a fixed number of segments.
 
-Available source modes:
+Pagination is available in **Manual** mode:
 
-- **text** — show fixed text from the card configuration.
-- **entity** — show a Home Assistant entity state or one of its attributes.
-- **clock** — show a browser-side clock using the selected format.
+- `overflow_mode: truncate` clips text at the segment count.
+- `overflow_mode: paginate` cycles through pages when the text exceeds the segment count.
+- `page_wrap: word` keeps words together where possible and hyphenates a word that is longer than the display.
+- `page_wrap: char` splits the text into fixed character chunks.
+- `page_interval` sets the pause between pages (500–60000 ms).
+- `page_loop: true` returns to page one; `false` stops on the last page until the source text changes.
 
-Only the fields relevant to the selected source are shown.
+When the source text changes, pagination resets to page one and the page timer is restarted.
 
 ## Language and charset
 
-The editor supports language and charset selection.
-
-Available language presets:
+Language presets:
 
 - `en`
 - `sv`
 - `nordic`
 - `western`
 
-Available charset presets:
+Charset presets:
 
-- `auto`
 - `en`
 - `sv`
 - `nordic`
@@ -43,164 +46,151 @@ Available charset presets:
 - `extended`
 - `custom`
 
-Use `custom_charset` when you need strict control over which characters the display may cycle through.
+Use `custom_charset` when you need strict control over the characters used by the mechanical cycle.
 
 ## Appearance
 
-Use **Theme** to choose the visual style.
+Choose a built-in theme in **Theme**:
 
-Available themes:
-
-- `classic`
+- `mechanical_gold`
 - `kiosk_gold`
 - `classic_airport`
+- `arlanda_express`
 - `terminal_amber`
 - `monochrome`
+- `home_assistant_blue`
+- `sweden_delight` / Nordic Wayfinding
+- `terminal_blue_orange`
+- `gate_orange`
 
-Themes apply colors to the card, split-flap segments, separator line, segment border and text.
+The editor also exposes:
 
-## Layout
+- Alignment.
+- Text transform.
+- Font preset and theme preview.
+- Display frame: `none`, `classic` or `heavy`.
+- Decorative screws (disabled when the frame is set to `none`).
+- Split-flap depth: `flat`, `raised` or `recessed`.
+
+When `frame_style: none` is selected, the outer card surface is transparent and has no padding, border or shadow. The segment rail remains visible.
+
+## Motion and timing
 
 The editor exposes:
 
-- `segments`
-- `align`
-- `text_transform`
+- `animation` — enable or disable flap animation.
+- `initial_animation` — animate the first render.
+- `cycle_chars` — step through intermediate characters in the selected charset.
+- `flip_duration` — flap animation duration, 120–2000 ms (default 460).
+- `flip_stagger` — per-segment cascade delay from left to right, 0–250 ms (default 25).
+- `step_interval` — delay between intermediate characters, 15–500 ms (default 55).
 
-Advanced layout values can be edited in YAML:
+## Advanced styling
 
-- `card_background`
-- `card_border_radius`
-- `card_padding`
+Advanced styling includes:
+
 - `segment_width`
 - `segment_height`
 - `segment_gap`
 - `segment_radius`
-
-## Typography
-
-The current beta supports typography configuration through YAML.
-
-Available YAML options:
-
+- `letter_spacing`
+- `letter_vertical_offset`
 - `font_family`
-- `font_size`
-- `font_weight`
 - `text_color`
 
-Example:
+The display shell height is calculated from `segment_height`, including the configured frame padding and border. Tile updates are applied in place where the segment structure remains unchanged.
+
+## YAML examples
+
+### Compact fixed-segment display
 
 ```yaml
-font_family: "Roboto Mono, monospace"
-font_size: 44
-font_weight: 800
-text_color: "#dcb215"
+type: custom:split-flap-card
+source: entity
+entity: input_text.split_flap_message
+segments_mode: manual
+segments: 14
+segment_width: 15
+segment_height: 28
+font_size: 16
+letter_vertical_offset: -2
 ```
 
-This beta does not include built-in typography presets or a built-in `font_stylesheet` loader.
-
-## Motion
-
-The editor exposes:
-
-- `animation`
-- `cycle_chars`
-- `flip_duration`
-- `flip_stagger`
-
-Additional animation options can be edited in YAML:
-
-- `initial_animation`
-- `cycle_count`
-- `clock_tick_interval`
-
-Example:
+### Word-aware pagination
 
 ```yaml
-animation: true
-initial_animation: true
+type: custom:split-flap-card
+source: entity
+entity: input_text.split_flap_message
+segments_mode: manual
+segments: 10
+overflow_mode: paginate
+page_wrap: word
+page_interval: 4000
+page_loop: true
+flip_duration: 380
+flip_stagger: 30
 cycle_chars: true
-cycle_count: 2
-flip_duration: 520
-flip_stagger: 45
+step_interval: 45
+```
+
+### Character chunks
+
+```yaml
+type: custom:split-flap-card
+source: text
+text: "NÄSSJÖ CENTRAL"
+segments_mode: manual
+segments: 8
+overflow_mode: paginate
+page_wrap: char
+page_interval: 3000
 ```
 
 ## Entity and attribute display
 
-For entity mode, use:
+Entity state:
 
 ```yaml
 source: entity
 entity: input_text.split_flap_message
 ```
 
-For attribute mode, add:
+Entity attribute:
 
 ```yaml
+source: entity
+entity: weather.home
 attribute: temperature
+charset: weather_sv
 ```
 
-If an entity is not found, the card displays:
-
-```text
-ENTITY NOT FOUND
-```
+If an entity is not found, the card displays `ENTITY NOT FOUND`.
 
 ## Clock display
-
-For clock mode, use:
 
 ```yaml
 source: clock
 clock_format: HH:mm:ss
 clock_tick_interval: 1000
-charset: custom
-custom_charset: " 0123456789:"
-segments: 8
+segments_mode: auto
 ```
 
-Supported clock format tokens:
+Supported clock tokens:
 
-- `HH`
-- `H`
-- `mm`
-- `ss`
+- `HH`, `H` — 24-hour clock.
+- `hh`, `h` — 12-hour clock.
+- `mm` — minutes.
+- `ss` — seconds.
+- `A` — AM/PM.
 
-## Custom fonts
+## Support and diagnostics
 
-Custom fonts can be used if they are already available in Home Assistant, your theme or the browser environment.
+The Support section shows local diagnostics such as card version, source, segment count, timing, theme, Home Assistant version and resource URL. The Report issue helper generates a text report locally; review it before opening GitHub.
 
-Example:
+## Accessibility and readability
 
-```yaml
-font_family: "Roboto Condensed, Arial Narrow, sans-serif"
-font_size: 52
-font_weight: 900
-```
-
-If you load or upload fonts yourself, make sure you have the correct rights and licenses.
-
-## Accessibility notes
-
-The card is designed for high-contrast display use cases such as dashboards, kiosks and information boards.
-
-For best readability:
-
-- Use enough contrast between `segment_background` and `text_color`.
-- Keep `segments` wide enough for the text you want to display.
-- Avoid very small `font_size` values on wall displays or tablets.
-- Prefer uppercase text for transit-board style layouts.
-
-## Future work
-
-Planned future work includes:
-
-- Auto-paging.
-- MDI/icon token rendering.
-- Symbol packs.
-- Airport/railway wayfinding presets.
-- Typography presets.
-- Custom stylesheet/font URL loader.
-- In-editor issue report helper.
-- Community library for shared themes and examples.
-- Import/export of reusable presets.
+- Use sufficient contrast between segment background and text.
+- Keep enough segments for the expected content, or enable pagination in manual mode.
+- Avoid very small font sizes on wall displays and tablets.
+- Prefer reduced or disabled animation where motion is distracting.
