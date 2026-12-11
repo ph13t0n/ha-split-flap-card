@@ -193,7 +193,7 @@ class HASplitFlapCard extends HTMLElement {
       for (let i = 0; i < chars.length; i += count) pages.push(chars.slice(i, i + count).join(""));
       return pages.length ? pages : [""];
     }
-    const words = text.trim().split(/\\s+/).filter(Boolean);
+    const words = text.trim().split(/\s+/).filter(Boolean);
     const pages = [];
     let current = [];
     for (const word of words) {
@@ -308,7 +308,7 @@ class HASplitFlapCard extends HTMLElement {
     if (!this.shadowRoot.querySelector(".display") || this._renderedSignature !== signature) {
       this._clearCycleTimers();
       const screws = frame !== "none" && this._config.decorative_screws !== false ? this._screws() : "";
-      this.shadowRoot.innerHTML = this._styles() + '<ha-card class="frame-' + frame + '"><div class="display-shell frame-' + frame + ' depth-' + depth + '">' + screws + '<div class="display" style="justify-content:' + this._align(this._config.align) + '"></div></div></ha-card>';
+      this.shadowRoot.innerHTML = this._styles() + '<ha-card class="' + (frame === "none" ? "frame-none" : "") + '"><div class="display-shell frame-' + frame + ' depth-' + depth + '">' + screws + '<div class="display" style="justify-content:' + this._align(this._config.align) + '"></div></div></ha-card>';
       this._renderedSignature = signature;
       this._lastDisplayText = null;
     }
@@ -403,7 +403,7 @@ class HASplitFlapCard extends HTMLElement {
   }
   _css(value, fallback) { return String(value || fallback).replace(/[;{}<>]/g, ""); }
   _font(value) { return String(value || "Roboto Mono,monospace").replace(/[;{}<>]/g, ""); }
-  _weight(value) { return /^[0-9a-zA-Z\\s-]+$/.test(String(value || "800")) ? String(value || "800") : "800"; }
+  _weight(value) { return /^[0-9a-zA-Z\s-]+$/.test(String(value || "800")) ? String(value || "800") : "800"; }
   _safeClass(value, fallback) { return /^[a-z0-9_-]+$/i.test(String(value || "")) ? String(value) : fallback; }
   _e(value) {
     return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
@@ -453,7 +453,7 @@ class SplitFlapCardEditor extends HTMLElement {
   _diagnosticsHtml() {
     const d = this._diagnostics();
     return "Card: " + d.card_version +
-      "\\nSource: " + d.source +
+      "\nSource: " + d.source +
       "\\nSegments: " + d.segments +
       "\\nOverflow: " + d.overflow_mode +
       "\\nPage wrap: " + d.page_wrap +
