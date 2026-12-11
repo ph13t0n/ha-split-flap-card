@@ -8,32 +8,49 @@ This project follows semantic versioning.
 
 The proposed first major stable release. This release candidate is submitted for review; the public v1.0.0 tag must not be created until the pull request is approved and the remaining release checks are complete.
 
-### Added
+Version 1.0.0 substantially expands the split-flap animation and presentation model. The headline improvements are **precise control over the flap cycle**, **choice of intermediate character traversal**, and **native icon content**.
+
+### Highlights
+
+#### 1. Configurable split-flap cycle timer
+
+- `cycle_duration` sets the total time for the complete transition, in `HH:MM:SS:MS` format.
+- `cycle_count` controls how many random intermediate values appear before the final target.
+- The configured duration is distributed across the intermediate sequence and final target.
+- Defaults: one-second total duration (`00:00:01:000`) and 8 random intermediate values.
+
+This gives the animation timing and density explicit, independent controls instead of relying on a fixed step interval.
+
+#### 2. Random or ordered flap cycling
+
+- `cycle_mode: random | ordered` selects how intermediate flap values are traversed.
+- Random mode provides varied, mechanical-style cycling.
+- Ordered mode follows the selected character set in sequence.
+- Separate pools keep letters, digits, symbols and icons within their matching content type.
+- Switching between different content types flips directly to the target.
+
+#### 3. Integrated Material Design Icons
+
+- `data_type: icon` makes an icon a first-class display content type, occupying one flap slot.
+- 43 selected Pictogrammers Material Design Icons are bundled locally.
+- The visual editor includes an icon picker grouped into Transport, Library, Arrows, Shapes and Values.
+- Monochrome SVG icons use the card text color.
+- Icons render locally, with no runtime icon API or external dependency.
+
+### Additional additions
 
 - `data_type: char` for displaying one complete Unicode grapheme in a single flap slot.
 - Grapheme-aware character handling using `Intl.Segmenter` where available.
-- `data_type: icon` for displaying one selected icon in a single flap slot.
-- A bundled library of 43 selected Material Design Icons from Pictogrammers.
-- A visual icon picker grouped into Transport, Library, Arrows, Shapes and Values.
-- Local inline SVG rendering with no runtime icon API or external dependency.
-- `cycle_mode: random | ordered` for choosing intermediate flap values.
-- Content-specific intermediate pools for letters, digits, symbols and icons.
-- `cycle_duration` in `HH:MM:SS:MS` format to control total cycle time.
-- `cycle_count` to configure the number of random intermediate values.
 - Automated Node.js tests for grapheme handling, cycle pools, icon count and duration parsing.
 - Third-party attribution and license notices for the bundled MDI assets.
 
 ### Changed
 
 - Random cycling is the default.
-- Default total cycle duration is `00:00:01:000`.
-- Default random intermediate count is 8.
 - Letter-to-letter transitions use only letters from the selected charset.
 - Digit-to-digit transitions use only digits 0–9.
 - Symbol-to-symbol transitions use only the selected symbol set.
 - Icon-to-icon transitions use only the bundled MDI icon library.
-- Transitions between different content types flip directly to the target.
-- The total cycle duration is distributed across intermediate values and the final target.
 - The root runtime, `src` source and `dist` distribution are synchronized.
 - Package and runtime version metadata are updated to `1.0.0`.
 - Public release documentation is updated for v1.0.0.
