@@ -1,30 +1,50 @@
-# UI Editor Manual
+# Visual Editor Manual
 
-This manual describes the Split-Flap Card visual editor and YAML options in **v0.2.0**.
+This manual describes the Split-Flap Card v1.0.0 visual editor.
 
-## Content and pagination
+## Content
 
-Use **Source** to choose what the card displays:
+Choose a source:
 
-- **Text** — fixed text from the card configuration.
+- **Text** — static text from the card configuration.
 - **Entity / Sensor** — an entity state or one of its attributes.
 - **Clock** — a browser-side clock using the selected format.
 
+Choose a data type:
+
+- **Text** — render the source as normal text.
+- **Single character (char)** — display the first complete Unicode grapheme in one flap slot.
+- **Pictogrammers icon** — display one selected local MDI SVG icon in one flap slot.
+
+### Icon picker
+
+When **Pictogrammers icon** is selected, the editor shows the bundled icon picker. It contains 43 monochrome icons grouped into:
+
+- Transport
+- Library
+- Arrows
+- Shapes
+- Values
+
+Select an icon tile to set the `icon` YAML value. The icon is rendered locally and inherits the card text color.
+
+## Segments and pagination
+
 Choose **Segments mode**:
 
-- **Auto** — the number of segments follows the normalized output length.
-- **Manual** — use a fixed number of segments.
+- **Auto** — the number of slots follows the output length.
+- **Manual** — use a fixed number of slots.
 
-Pagination is available in **Manual** mode:
+Pagination is available in Manual mode:
 
-- `overflow_mode: truncate` clips text at the segment count.
-- `overflow_mode: paginate` cycles through pages when the text exceeds the segment count.
-- `page_wrap: word` keeps words together where possible and hyphenates a word that is longer than the display.
-- `page_wrap: char` splits the text into fixed character chunks.
-- `page_interval` sets the pause between pages (500–60000 ms).
-- `page_loop: true` returns to page one; `false` stops on the last page until the source text changes.
+- `overflow_mode: truncate` clips content at the slot count.
+- `overflow_mode: paginate` cycles through pages when content exceeds the slot count.
+- `page_wrap: word` keeps words together where possible and hyphenates long words.
+- `page_wrap: char` splits content into grapheme-based chunks.
+- `page_interval` sets the pause between pages.
+- `page_loop` controls whether paging returns to page one.
 
-When the source text changes, pagination resets to page one and the page timer is restarted.
+Character and icon data types use one flap slot.
 
 ## Language and charset
 
@@ -46,74 +66,94 @@ Charset presets:
 - `extended`
 - `custom`
 
-Use `custom_charset` when you need strict control over the characters used by the mechanical cycle.
+Use `custom_charset` when you need strict control over the available characters and their ordered sequence.
 
 ## Appearance
 
-Choose a built-in theme in **Theme**:
-
-- `mechanical_gold`
-- `kiosk_gold`
-- `classic_airport`
-- `arlanda_express`
-- `terminal_amber`
-- `monochrome`
-- `home_assistant_blue`
-- `sweden_delight` / Nordic Wayfinding
-- `terminal_blue_orange`
-- `gate_orange`
-
-The editor also exposes:
-
-- Alignment.
-- Text transform.
-- Font preset and theme preview.
-- Display frame: `none`, `classic` or `heavy`.
-- Decorative screws (disabled when the frame is set to `none`).
-- Split-flap depth: `flat`, `raised` or `recessed`.
-
-When `frame_style: none` is selected, the outer card surface is transparent and has no padding, border or shadow. The segment rail remains visible.
-
-## Motion and timing
-
 The editor exposes:
 
-- `animation` — enable or disable flap animation.
-- `initial_animation` — animate the first render.
-- `cycle_chars` — step through intermediate characters in the selected charset.
-- `flip_duration` — flap animation duration, 120–2000 ms (default 460).
-- `flip_stagger` — per-segment cascade delay from left to right, 0–250 ms (default 25).
-- `step_interval` — delay between intermediate characters, 15–500 ms (default 55).
+- Built-in theme selection.
+- Alignment and text transform.
+- Font presets and theme preview.
+- Display frame: `none`, `classic` or `heavy`.
+- Decorative screws.
+- Split-flap depth: `flat`, `raised` or `recessed`.
+
+When `frame_style: none` is selected, the outer card surface is transparent. The segment rail remains visible.
+
+## Motion
+
+The Motion section exposes:
+
+- **Animation** — enable or disable flap animation.
+- **Initial animation** — animate the first render.
+- **Cycle intermediate characters** — enable or disable intermediate values.
+- **Intermediate sequence** — Random or Charset order.
+- **Random intermediate flips** — number of intermediate values in Random mode (0–40).
+- **Total cycle time** — total sequence time in `HH:MM:SS:MS` format.
+- **Maximum flap duration** — maximum duration of an individual flap.
+- **Segment cascade delay** — delay between successive slots.
+
+Default behavior:
+
+- Sequence: **Random**
+- Total cycle time: **00:00:01:000**
+- Random intermediate flips: **8**
+
+Letter transitions use only letters from the selected charset. Digit transitions use 0–9. Symbol transitions use the selected symbol set. Icon transitions use the bundled icon library.
+
+The configured total cycle time is distributed over the intermediate values and final target. A direct flip occurs when intermediate cycling is disabled or the content type cannot be cycled.
 
 ## Advanced styling
 
 Advanced styling includes:
 
-- `segment_width`
-- `segment_height`
-- `segment_gap`
-- `segment_radius`
-- `letter_spacing`
-- `letter_vertical_offset`
-- `font_family`
-- `text_color`
-
-The display shell height is calculated from `segment_height`, including the configured frame padding and border. Tile updates are applied in place where the segment structure remains unchanged.
+- Segment width and height.
+- Segment gap and corner radius.
+- Letter spacing and vertical offset.
+- Font family.
+- Text color.
 
 ## YAML examples
 
-### Compact fixed-segment display
+### Single character
 
 ```yaml
 type: custom:split-flap-card
-source: entity
-entity: input_text.split_flap_message
-segments_mode: manual
-segments: 14
-segment_width: 15
-segment_height: 28
-font_size: 16
-letter_vertical_offset: -2
+source: text
+data_type: char
+text: Å
+```
+
+### Icon
+
+```yaml
+type: custom:split-flap-card
+source: text
+data_type: icon
+icon: mdi:train
+theme: mechanical_gold
+```
+
+### Random animation
+
+```yaml
+type: custom:split-flap-card
+source: text
+text: CENTRAL
+cycle_mode: random
+cycle_duration: "00:00:01:000"
+cycle_count: 8
+```
+
+### Ordered animation
+
+```yaml
+type: custom:split-flap-card
+source: text
+text: CENTRAL
+cycle_mode: ordered
+cycle_duration: "00:00:01:000"
 ```
 
 ### Word-aware pagination
@@ -128,69 +168,18 @@ overflow_mode: paginate
 page_wrap: word
 page_interval: 4000
 page_loop: true
-flip_duration: 380
-flip_stagger: 30
-cycle_chars: true
-step_interval: 45
 ```
 
-### Character chunks
+## Preview status and support
 
-```yaml
-type: custom:split-flap-card
-source: text
-text: "NÄSSJÖ CENTRAL"
-segments_mode: manual
-segments: 8
-overflow_mode: paginate
-page_wrap: char
-page_interval: 3000
-```
+The Preview status section summarizes the current source, data type, segment count, frame and depth.
 
-## Entity and attribute display
-
-Entity state:
-
-```yaml
-source: entity
-entity: input_text.split_flap_message
-```
-
-Entity attribute:
-
-```yaml
-source: entity
-entity: weather.home
-attribute: temperature
-charset: weather_sv
-```
-
-If an entity is not found, the card displays `ENTITY NOT FOUND`.
-
-## Clock display
-
-```yaml
-source: clock
-clock_format: HH:mm:ss
-clock_tick_interval: 1000
-segments_mode: auto
-```
-
-Supported clock tokens:
-
-- `HH`, `H` — 24-hour clock.
-- `hh`, `h` — 12-hour clock.
-- `mm` — minutes.
-- `ss` — seconds.
-- `A` — AM/PM.
-
-## Support and diagnostics
-
-The Support section shows local diagnostics such as card version, source, segment count, timing, theme, Home Assistant version and resource URL. The Report issue helper generates a text report locally; review it before opening GitHub.
+The Support section shows local diagnostics and provides links to documentation and GitHub. The Report issue helper generates issue text locally; review it before opening GitHub.
 
 ## Accessibility and readability
 
-- Use sufficient contrast between segment background and text.
-- Keep enough segments for the expected content, or enable pagination in manual mode.
+- Use sufficient contrast between flap background and text.
+- Keep enough slots for the expected content, or enable pagination in Manual mode.
 - Avoid very small font sizes on wall displays and tablets.
 - Prefer reduced or disabled animation where motion is distracting.
+- The icon picker uses labelled buttons and keyboard-accessible native controls.
