@@ -251,9 +251,9 @@ class HASplitFlapCard extends HTMLElement {
   }
   _cycleType(character) {
     const value = String(character ?? "");
-    if (/^\\p{L}$/u.test(value)) return "letter";
+    if (/^\p{L}$/u.test(value)) return "letter";
     if (/^[0-9]$/.test(value)) return "digit";
-    if (/^[\\p{P}\\p{S}]$/u.test(value)) return "symbol";
+    if (/^[\p{P}\p{S}]$/u.test(value)) return "symbol";
     return "other";
   }
   _cyclePool(character) {
@@ -261,9 +261,9 @@ class HASplitFlapCard extends HTMLElement {
     const source = key === "custom" ? String(this._config.custom_charset || "") : (SFC_CHARSETS[key] || SFC_CHARSETS.sv);
     const chars = Array.from(source);
     const type = this._cycleType(character);
-    if (type === "letter") return chars.filter(ch => /^\\p{L}$/u.test(ch));
+    if (type === "letter") return chars.filter(ch => /^\p{L}$/u.test(ch));
     if (type === "digit") return Array.from("0123456789");
-    if (type === "symbol") return chars.filter(ch => /^[\\p{P}\\p{S}]$/u.test(ch));
+    if (type === "symbol") return chars.filter(ch => /^[\p{P}\p{S}]$/u.test(ch));
     return [];
   }
   _cycleSequence(from, to) {
@@ -299,7 +299,7 @@ class HASplitFlapCard extends HTMLElement {
   _cycleDurationMs() {
     const value = this._config.cycle_duration ?? "00:00:01:000";
     if (typeof value === "number" && Number.isFinite(value)) return Math.min(60000, Math.max(100, value));
-    const match = String(value).trim().match(/^(\\d{1,2}):(\\d{2}):(\\d{2}):(\\d{1,3})$/);
+    const match = String(value).trim().match(/^(\d{1,2}):(\d{2}):(\d{2}):(\d{1,3})$/);
     if (!match) return 1000;
     const [, hours, minutes, seconds, milliseconds] = match;
     const total = Number(hours) * 3600000 + Number(minutes) * 60000 + Number(seconds) * 1000 + Number(milliseconds.padStart(3, "0"));
