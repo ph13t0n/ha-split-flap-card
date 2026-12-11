@@ -28,6 +28,43 @@ v1.0.0
 
 ---
 
+## v0.2.0
+
+Feature release adding automatic pagination, configurable split-flap timing and stable in-place display updates.
+
+### Added
+
+- `overflow_mode: truncate | paginate` for fixed-segment displays.
+- Word-aware pagination with hyphenation of words longer than the display.
+- Character-chunk pagination through `page_wrap: char`.
+- Configurable page interval and page-loop behavior.
+- Configurable flap duration, left-to-right cascade delay and character-cycle step interval.
+- Visual editor controls for pagination and animation timing.
+- Fixed-height display shell based on `segment_height`.
+- In-place tile updates for entity changes, clock ticks and page changes.
+
+### Changed
+
+- The display shell is rebuilt only when its structure or visual configuration requires it.
+- Pagination restarts from page one when the source text changes.
+- The visual editor and diagnostics report the new `0.2.0` runtime version.
+
+### Fixed
+
+- Frameless mode removes the outer card background, padding, border and shadow.
+- Frameless mode remains transparent with every `display_depth` setting.
+- The shell border is included correctly in the locked-height calculation.
+
+### Notes
+
+- Existing YAML configurations remain compatible; pagination is opt-in.
+- Pagination is available with `segments_mode: manual`.
+- Refresh the Home Assistant dashboard after updating.
+- Clear browser or companion-app cache if the previous JavaScript remains loaded.
+- The HACS resource path and `custom:split-flap-card` type remain unchanged.
+
+---
+
 ## v0.1.0
 
 First stable public release of **Split-Flap Card** for Home Assistant / HACS.
