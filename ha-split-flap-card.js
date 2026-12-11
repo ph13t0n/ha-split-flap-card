@@ -388,9 +388,25 @@ class HASplitFlapCard extends HTMLElement {
     for (const timers of this._cycleTimers.values()) timers.forEach(timer => clearTimeout(timer));
     this._cycleTimers.clear();
   }
+  _iconElement(key) {
+    const icon = SFC_MDI_ICONS[key];
+    if (!icon) return null;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", icon.path);
+    svg.appendChild(path);
+    return svg;
+  }
   _setTileChar(tile, character, animate) {
-    const iconMarkup = SFC_MDI_ICONS[character] ? sfcIconSvg(character) : null;
-    tile.querySelectorAll(".flap span").forEach(span => { if (iconMarkup) span.innerHTML = iconMarkup; else span.textContent = character; });
+    const icon = SFC_MDI_ICONS[character];
+    tile.querySelectorAll(".flap span").forEach(span => {
+      span.replaceChildren();
+      if (icon) span.appendChild(this._iconElement(character));
+      else span.textContent = character;
+    });
     tile.classList.remove("flip");
     if (animate) {
       void tile.offsetWidth;
@@ -430,8 +446,25 @@ class HASplitFlapCard extends HTMLElement {
     const depth = this._safeClass(this._config.display_depth, "raised");
     if (!this.shadowRoot.querySelector(".display") || this._renderedSignature !== signature) {
       this._clearCycleTimers();
-      const screws = frame !== "none" && this._config.decorative_screws !== false ? this._screws() : "";
-      this.shadowRoot.innerHTML = this._styles() + '<ha-card class="' + (frame === "none" ? "frame-none" : "") + '"><div class="display-shell frame-' + frame + ' depth-' + depth + '">' + screws + '<div class="display" style="justify-content:' + this._align(this._config.align) + '"></div></div></ha-card>';
+      const style = document.createElement("style");
+      style.textContent = this._styles().replace(/^<style>/, "").replace(/<\\/style>$/, "");
+      const card = document.createElement("ha-card");
+      if (frame === "none") card.className = "frame-none";
+      const shell = document.createElement("div");
+      shell.className = "display-shell frame-" + frame + " depth-" + depth;
+      if (frame !== "none" && this._config.decorative_screws !== false) {
+        ["tl", "tr", "bl", "br"].forEach(position => {
+          const screw = document.createElement("span");
+          screw.className = "screw screw-" + position;
+          shell.appendChild(screw);
+        });
+      }
+      const displayNode = document.createElement("div");
+      displayNode.className = "display";
+      displayNode.style.justifyContent = this._align(this._config.align);
+      shell.appendChild(displayNode);
+      card.appendChild(shell);
+      this.shadowRoot.replaceChildren(style, card);
       this._renderedSignature = signature;
       this._lastDisplayText = null;
     }
@@ -439,7 +472,7 @@ class HASplitFlapCard extends HTMLElement {
     if (!display) return;
     const chars = dataType === "icon" ? [displayText] : sfcGraphemes(displayText);
     if (display.children.length !== chars.length) {
-      display.innerHTML = chars.map((character, index) => this._tile(character, false, index)).join("");
+      display.replaceChildren(...chars.map((character, index) => this._tile(character, false, index)));
       this._lastDisplayText = null;
     }
     const previousChars = this._lastDisplayText === null ? [] : this._lastDisplayText.slice();
@@ -461,12 +494,28 @@ class HASplitFlapCard extends HTMLElement {
     this._lastRawText = text;
   }
   _tile(character, changed = false, index = 0) {
-    const escaped = this._e(character);
-    const classes = ["tile", character === " " ? "space" : "", changed ? "flip" : ""].filter(Boolean).join(" ");
+    const tile = document.createElement("div");
+    tile.className = ["tile", character === " " ? "space" : "", changed ? "flip" : ""].filter(Boolean).join(" ");
     const duration = this._num(this._config.flip_duration, 460, 120, 2000);
-    const content = SFC_MDI_ICONS[character] ? sfcIconSvg(character) : escaped;
     const iconSize = Math.round(this._num(this._config.segment_height, 78, 16, 240) * 0.72);
-    return '<div class="' + classes + '" style="--sfc-flip-duration:' + duration + 'ms;--sfc-flip-delay:0ms;--sfc-icon-size:' + iconSize + 'px"><div class="flap top"><span>' + content + '</span></div><div class="flap bottom"><span>' + content + '</span></div><div class="hinge"></div><div class="pin left"></div><div class="pin right"></div></div>';
+    tile.style.setProperty("--sfc-flip-duration", duration + "ms");
+    tile.style.setProperty("--sfc-flip-delay", "0ms");
+    tile.style.setProperty("--sfc-icon-size", iconSize + "px");
+    ["top", "bottom"].forEach(position => {
+      const flap = document.createElement("div");
+      flap.className = "flap " + position;
+      const span = document.createElement("span");
+      if (SFC_MDI_ICONS[character]) span.appendChild(this._iconElement(character));
+      else span.textContent = character;
+      flap.appendChild(span);
+      tile.appendChild(flap);
+    });
+    ["hinge", "pin left", "pin right"].forEach(className => {
+      const detail = document.createElement("div");
+      detail.className = className;
+      tile.appendChild(detail);
+    });
+    return tile;
   }
   _screws() {
     return '<span class="screw screw-tl"></span><span class="screw screw-tr"></span><span class="screw screw-bl"></span><span class="screw screw-br"></span>';
