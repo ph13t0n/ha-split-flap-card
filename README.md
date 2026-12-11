@@ -254,6 +254,7 @@ Built-in themes include:
 
 - [Configuration](./docs/configuration.md)
 - [Charsets](./docs/charsets.md)
+- [Icon library](./docs/icon-tokens.md)
 - [Visual editor manual](./docs/UI_EDITOR_MANUAL.md)
 - [Visual editor reference](./docs/visual-editor-reference.md)
 - [Installation](./docs/installation.md)
