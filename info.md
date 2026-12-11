@@ -1,34 +1,29 @@
 # Split-Flap Card
 
-A Home Assistant dashboard card that renders text, entity states, entity attributes and a browser-based clock as a mechanical split-flap display.
+A stable Home Assistant Lovelace custom card for mechanical split-flap displays.
 
-![Split-Flap Card preview](./docs/images/social-preview.jpg)
+## Version
 
-## Current alpha features
+`1.0.0` — release candidate pending review and publication.
 
-- Static text
-- Entity state
-- Entity attribute
-- Browser clock mode
-- Basic visual editor
-- Mechanical split-flap animation
-- Swedish charset support with Å, Ä and Ö
-- Weather charset with degree symbol
-- Built-in themes:
-  - kiosk_gold
-  - classic_airport
-  - terminal_amber
-  - monochrome
+## Features
 
-## Installation notes
+- Static text, entity state, entity attributes and browser clock.
+- Text, single-grapheme character and single-icon data types.
+- Unicode grapheme-safe character handling.
+- 43 locally bundled Pictogrammers Material Design Icons.
+- Visual icon picker with five icon categories.
+- Random or ordered content-specific flap cycling.
+- Configurable total cycle duration and random intermediate flip count.
+- Optional fixed-segment pagination with word-aware wrapping.
+- Built-in themes, typography presets, frame controls and advanced styling.
+- Visual editor and local diagnostics.
 
-After installation:
+## Installation
 
-1. Refresh your browser.
-2. Restart the Home Assistant mobile app if needed.
-3. Clear browser cache if the old version is still visible.
+Install through HACS as a Dashboard custom repository or copy the root `ha-split-flap-card.js` file into Home Assistant's `www` directory.
 
-Home Assistant restart is normally not required.
+After updating, refresh the dashboard. Clear the browser or companion-app cache if an older JavaScript resource remains loaded. A Home Assistant restart is normally not required.
 
 ## Repository
 
@@ -39,3 +34,6 @@ https://github.com/ph13t0n/ha-split-flap-card
 ```yaml
 url: /hacsfiles/ha-split-flap-card/ha-split-flap-card.js
 type: module
+```
+
+See [README](README.md) and [Configuration](docs/configuration.md) for full documentation.
