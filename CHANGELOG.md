@@ -51,7 +51,7 @@ The proposed first major stable release. This release candidate is submitted for
 - Automated runtime tests: passed in GitHub Actions.
 - HACS validation: passed in GitHub Actions for the release-candidate branch and PR.
 - Home Assistant visual and functional testing: requires release-candidate review.
-- CodeQL/security alert review: must be confirmed before publication.
+- CodeQL JavaScript and Actions analysis: completed successfully on PR #13 after replacing dynamic tile HTML insertion with DOM construction and property-based text updates.
 
 ---
 
