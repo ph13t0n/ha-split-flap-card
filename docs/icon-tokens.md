@@ -85,7 +85,7 @@ When an icon changes to another icon:
 - `cycle_duration` controls the total time for the intermediate sequence and final icon.
 - `cycle_count` controls the number of intermediate icons in Random mode.
 
-A transition between an icon and a non-icon value does not mix text characters into the icon sequence.
+Transitions between an icon and a non-icon value are direct; icon and text pools are never mixed.
 
 ## Runtime behavior
 
