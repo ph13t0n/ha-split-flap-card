@@ -16,7 +16,7 @@ The v1.0.0 release notes are maintained in [docs/releases/v1.0.0.md](docs/releas
 
 ## Version status
 
-`1.0.0` — release candidate prepared; publication follows approval of PR #13.
+`1.0.0` — merged into main; GitHub tag and Release publication are pending.
 
 ## Features
 
