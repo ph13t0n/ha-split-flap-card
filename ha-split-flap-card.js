@@ -250,14 +250,15 @@ class HASplitFlapCard extends HTMLElement {
     const key = this._config.charset || this._config.language || "sv";
     const source = key === "custom" ? String(this._config.custom_charset || "") : (SFC_CHARSETS[key] || SFC_CHARSETS.sv);
     const chars = Array.from(source);
-    const start = chars.indexOf(from);
-    const end = chars.indexOf(to);
+    const start = chars.indexOf(String(from).toLocaleUpperCase("sv-SE"));
+    const end = chars.indexOf(String(to).toLocaleUpperCase("sv-SE"));
     if (start < 0 || end < 0 || !chars.length) return [to];
+    const outputLower = String(to) !== String(to).toLocaleUpperCase("sv-SE");
     const sequence = [];
     let index = start;
     while (index !== end && sequence.length < chars.length) {
       index = (index + 1) % chars.length;
-      sequence.push(chars[index]);
+      sequence.push(outputLower ? chars[index].toLocaleLowerCase("sv-SE") : chars[index]);
     }
     return sequence.length ? sequence : [to];
   }
@@ -454,18 +455,18 @@ class SplitFlapCardEditor extends HTMLElement {
     const d = this._diagnostics();
     return "Card: " + d.card_version +
       "\nSource: " + d.source +
-      "\\nSegments: " + d.segments +
-      "\\nOverflow: " + d.overflow_mode +
-      "\\nPage wrap: " + d.page_wrap +
-      "\\nPage interval: " + d.page_interval + " ms" +
-      "\\nPage loop: " + d.page_loop +
-      "\\nFlap duration: " + d.flip_duration + " ms" +
-      "\\nCascade delay: " + d.flip_stagger + " ms" +
-      "\\nCharacter step: " + d.step_interval + " ms" +
-      "\\nCard theme: " + d.card_theme_label +
-      "\\nFrame: " + this._v("frame_style", "classic") +
-      "\\nLayer: " + this._v("display_depth", "raised") +
-      "\\nHA theme: " + d.ha_theme + " · " + d.color_mode;
+      "\nSegments: " + d.segments +
+      "\nOverflow: " + d.overflow_mode +
+      "\nPage wrap: " + d.page_wrap +
+      "\nPage interval: " + d.page_interval + " ms" +
+      "\nPage loop: " + d.page_loop +
+      "\nFlap duration: " + d.flip_duration + " ms" +
+      "\nCascade delay: " + d.flip_stagger + " ms" +
+      "\nCharacter step: " + d.step_interval + " ms" +
+      "\nCard theme: " + d.card_theme_label +
+      "\nFrame: " + this._v("frame_style", "classic") +
+      "\nLayer: " + this._v("display_depth", "raised") +
+      "\nHA theme: " + d.ha_theme + " · " + d.color_mode;
   }
 _resourceUrl(){try{return Array.from(document.querySelectorAll("script[src]")).map(s=>s.src).find(src=>src.includes("ha-split-flap-card.js"))||"unknown"}catch(e){return"unknown"}}
   _issueText(){const d=this._diagnostics(),yaml=this._safeYaml();return`## Description\n\n${this._issueFields.description||"_Describe the issue here._"}\n\n## Expected behavior\n\n${this._issueFields.expected||"_What did you expect to happen?_"}\n\n## Actual behavior\n\n${this._issueFields.actual||"_What actually happened?_"}\n\n## Browser console errors\n\n${this._issueFields.console_errors||"_Paste console errors here, if any._"}\n\n## Diagnostics\n\n- Card version: ${d.card_version}\n- Card type: ${d.card_type}\n- Source: ${d.source}\n- Segments mode: ${d.segments_mode}\n- Segments: ${d.segments}\n- Overflow: ${d.overflow_mode}\n- Page wrap: ${d.page_wrap}\n- Page interval: ${d.page_interval} ms\n- Page loop: ${d.page_loop}\n- Flap duration: ${d.flip_duration} ms\n- Cascade delay: ${d.flip_stagger} ms\n- Character step: ${d.step_interval} ms\n- Card theme: ${d.card_theme_label} (${d.card_theme_key})\n- Frame: ${this._v("frame_style","classic")}\n- Layer: ${this._v("display_depth","raised")}\n- Home Assistant theme: ${d.ha_theme}\n- Color mode: ${d.color_mode}\n- Home Assistant version: ${d.ha_version}\n- Resource URL: ${d.resource_url}\n- Browser: ${d.browser}\n\n## Card YAML\n\n\`\`\`yaml\n${yaml}\n\`\`\`\n`} _safeYaml(){const l=["type: custom:split-flap-card"];Object.entries(this._config||{}).forEach(([k,v])=>{if(v===undefined||v===null||v===""||typeof v==="object")return;l.push(`${k}: ${JSON.stringify(v)}`)});return l.join("\n")}
