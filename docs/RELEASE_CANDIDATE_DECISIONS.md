@@ -1,118 +1,61 @@
-# Release Candidate Decisions — Split-Flap Card
+# Release Candidate Decisions — Split-Flap Card v1.0.0
 
-These decisions apply to the current UI editor and `mechanical_gold` release candidate work.
+This document records the decisions approved for the v1.0.0 release candidate.
 
-## Source and distribution paths
+## Version and release channel
 
-Validated project paths:
+- Runtime and package version: `1.0.0`.
+- Proposed Git tag: `v1.0.0`.
+- All public repository and release documentation is written in English.
+- The tag and public release must not be created until the release candidate is reviewed and approved.
 
-- Runtime source file: `src/ha-split-flap-card.js`
-- HACS/distribution file: `dist/ha-split-flap-card.js`
+## Runtime and distribution files
 
-The file `src/split-flap-card.js` is not present on the current feature branch.
+The following files must contain the same v1.0.0 runtime:
 
-When promoting the validated canary into the release candidate, update both source and distribution files.
+- `ha-split-flap-card.js` — HACS root runtime.
+- `src/ha-split-flap-card.js` — source mirror.
+- `dist/ha-split-flap-card.js` — distribution mirror.
 
-## Canary status
+## Data types
 
-`ha-split-flap-card-canary-v5.js` is considered user-validated as the current working baseline.
+The card supports:
 
-The release candidate should use V5 as the implementation baseline, then apply only the approved final corrections.
+- `text` — normal text output.
+- `char` — one complete Unicode grapheme in one flap slot.
+- `icon` — one bundled MDI icon in one flap slot.
+
+## Icon library
+
+The first icon library contains exactly 43 selected Material Design Icons, grouped as:
+
+- Transport — 10.
+- Library — 10.
+- Arrows — 6.
+- Shapes — 9.
+- Values — 8.
+
+The icons are monochrome inline SVGs, inherit the card text color and remain separate from text charset handling. No external runtime requests are made.
+
+## Animation behavior
+
+- User-selectable modes: Random and Charset order.
+- Default mode: Random.
+- Default total cycle time: `00:00:01:000`.
+- Default random intermediate count: 8.
+- Letters, digits, symbols and icons use separate intermediate pools.
+- The total cycle duration is distributed across the intermediate values and final target.
+- `cycle_chars: false` disables intermediate values.
 
 ## Public visual material
 
-Do not publish screenshots or images from V5 or earlier canary versions as public release assets.
+Do not publish screenshots from earlier canary versions as final v1.0.0 release assets. Use only a Home Assistant-validated v1.0.0 rendering for final screenshots.
 
-The visual reference may be described in text as a target direction, for example:
+## Release gates
 
-- mechanical split-flap target
-- airport/signage-inspired high-contrast display
-- dark segment with crisp amber/yellow or white lettering
-
-Use the term `målbild` only as a textual design reference, not as a public image unless an approved final asset is created later.
-
-## Default text rendering
-
-Default text must be crisp and high-contrast.
-
-A split-flap display should normally use:
-
-- dark flap backgrounds
-- yellow/amber or white text
-- hard, sharp letter edges
-- no default glow
-- strong contrast between text and flap background
-
-Do not use glow as a default. Glow may remain as an optional advanced effect, but the default should be `off`.
-
-Avoid wording such as "light glow" when describing the default visual style. Use wording such as:
-
-- crisp text
-- high contrast
-- sharp letter edges
-- display-grade readability
-
-## Theme naming
-
-`mechanical_gold` may be presented to users as `Default / Mechanical Gold` in the editor.
-
-The internal YAML key may remain `mechanical_gold` for compatibility.
-
-## Theme set for the release candidate
-
-Planned built-in themes:
-
-- Default / Mechanical Gold
-- Classic Airport
-- Terminal Amber
-- Nordic Light
-- Monochrome
-- Home Assistant Blue
-
-`Nordic Light` may use a silver/light housing, but must still keep WCAG-oriented contrast in mind.
-
-## Airport/signage inspiration
-
-Airport and transport signage should inform the theme system:
-
-- high contrast
-- limited palettes
-- strong yellow/black combinations
-- white/dark combinations
-- blue/yellow or blue/white combinations where contrast allows
-- clear symbolic language
-
-## Future symbol work
-
-Add future support for default symbols and sign-like elements.
-
-Potential symbols:
-
-- arrows in all directions
-- forward/back arrows
-- diagonal up/down arrows
-- gates
-- check-in
-- information
-- security
-- baggage
-- transfer
-- arrivals
-- departures
-
-Some sign symbols may require two flap slots to render as a square icon segment.
-
-This should be treated as a future enhancement and should not block the current release candidate unless implemented safely.
-
-## Per-flap color work
-
-Future or advanced release-candidate work may include color controls for the flap itself:
-
-- flap top color
-- flap bottom color
-- flap border color
-- split line color
-- frame/housing background
-- text color
-
-Later work may support individual colored flap slots or special colored symbol slots.
+- Automated syntax checks pass for root, source and distribution files.
+- Runtime tests pass.
+- HACS validation passes.
+- CodeQL/security findings are resolved or explicitly reviewed.
+- Home Assistant functional and visual tests are completed.
+- Documentation and third-party notices are complete.

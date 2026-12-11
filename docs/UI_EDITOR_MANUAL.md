@@ -1,39 +1,62 @@
-# UI Editor Manual
+# Visual Editor Manual
 
-This manual describes the Split-Flap Card visual editor as it exists in the current beta.
-
-## UI editor manual
-
-The editor exposes the most common card options directly in the Home Assistant visual editor.
-
-Advanced styling options can still be edited directly in YAML.
+This manual describes the Split-Flap Card v1.0.0 visual editor.
 
 ## Content
 
-Use **Source** to choose what the card should display.
+Choose a source:
 
-Available source modes:
+- **Text** — static text from the card configuration.
+- **Entity / Sensor** — an entity state or one of its attributes.
+- **Clock** — a browser-side clock using the selected format.
 
-- **text** — show fixed text from the card configuration.
-- **entity** — show a Home Assistant entity state or one of its attributes.
-- **clock** — show a browser-side clock using the selected format.
+Choose a data type:
 
-Only the fields relevant to the selected source are shown.
+- **Text** — render the source as normal text.
+- **Single character (char)** — display the first complete Unicode grapheme in one flap slot.
+- **Pictogrammers icon** — display one selected local MDI SVG icon in one flap slot.
+
+### Icon picker
+
+When **Pictogrammers icon** is selected, the editor shows the bundled icon picker. It contains 43 monochrome icons grouped into:
+
+- Transport
+- Library
+- Arrows
+- Shapes
+- Values
+
+Select an icon tile to set the `icon` YAML value. The icon is rendered locally and inherits the card text color.
+
+## Segments and pagination
+
+Choose **Segments mode**:
+
+- **Auto** — the number of slots follows the output length.
+- **Manual** — use a fixed number of slots.
+
+Pagination is available in Manual mode:
+
+- `overflow_mode: truncate` clips content at the slot count.
+- `overflow_mode: paginate` cycles through pages when content exceeds the slot count.
+- `page_wrap: word` keeps words together where possible and hyphenates long words.
+- `page_wrap: char` splits content into grapheme-based chunks.
+- `page_interval` sets the pause between pages.
+- `page_loop` controls whether paging returns to page one.
+
+Character and icon data types use one flap slot.
 
 ## Language and charset
 
-The editor supports language and charset selection.
-
-Available language presets:
+Language presets:
 
 - `en`
 - `sv`
 - `nordic`
 - `western`
 
-Available charset presets:
+Charset presets:
 
-- `auto`
 - `en`
 - `sv`
 - `nordic`
@@ -43,164 +66,120 @@ Available charset presets:
 - `extended`
 - `custom`
 
-Use `custom_charset` when you need strict control over which characters the display may cycle through.
+Use `custom_charset` when you need strict control over the available characters and their ordered sequence.
 
 ## Appearance
 
-Use **Theme** to choose the visual style.
-
-Available themes:
-
-- `classic`
-- `kiosk_gold`
-- `classic_airport`
-- `terminal_amber`
-- `monochrome`
-
-Themes apply colors to the card, split-flap segments, separator line, segment border and text.
-
-## Layout
-
 The editor exposes:
 
-- `segments`
-- `align`
-- `text_transform`
+- Built-in theme selection.
+- Alignment and text transform.
+- Font presets and theme preview.
+- Display frame: `none`, `classic` or `heavy`.
+- Decorative screws.
+- Split-flap depth: `flat`, `raised` or `recessed`.
 
-Advanced layout values can be edited in YAML:
-
-- `card_background`
-- `card_border_radius`
-- `card_padding`
-- `segment_width`
-- `segment_height`
-- `segment_gap`
-- `segment_radius`
-
-## Typography
-
-The current beta supports typography configuration through YAML.
-
-Available YAML options:
-
-- `font_family`
-- `font_size`
-- `font_weight`
-- `text_color`
-
-Example:
-
-```yaml
-font_family: "Roboto Mono, monospace"
-font_size: 44
-font_weight: 800
-text_color: "#dcb215"
-```
-
-This beta does not include built-in typography presets or a built-in `font_stylesheet` loader.
+When `frame_style: none` is selected, the outer card surface is transparent. The segment rail remains visible.
 
 ## Motion
 
-The editor exposes:
+The Motion section exposes:
 
-- `animation`
-- `cycle_chars`
-- `flip_duration`
-- `flip_stagger`
+- **Animation** — enable or disable flap animation.
+- **Initial animation** — animate the first render.
+- **Cycle intermediate characters** — enable or disable intermediate values.
+- **Intermediate sequence** — Random or Charset order.
+- **Random intermediate flips** — number of intermediate values in Random mode (0–40).
+- **Total cycle time** — total sequence time in `HH:MM:SS:MS` format.
+- **Maximum flap duration** — maximum duration of an individual flap.
+- **Segment cascade delay** — delay between successive slots.
 
-Additional animation options can be edited in YAML:
+Default behavior:
 
-- `initial_animation`
-- `cycle_count`
-- `clock_tick_interval`
+- Sequence: **Random**
+- Total cycle time: **00:00:01:000**
+- Random intermediate flips: **8**
 
-Example:
+Letter transitions use only letters from the selected charset. Digit transitions use 0–9. Symbol transitions use the selected symbol set. Icon transitions use the bundled icon library. Transitions between different content types are direct.
+
+The configured total cycle time is distributed over the intermediate values and final target. A direct flip occurs when intermediate cycling is disabled or the content type cannot be cycled.
+
+## Advanced styling
+
+Advanced styling includes:
+
+- Segment width and height.
+- Segment gap and corner radius.
+- Letter spacing and vertical offset.
+- Font family.
+- Text color.
+
+## YAML examples
+
+### Single character
 
 ```yaml
-animation: true
-initial_animation: true
-cycle_chars: true
-cycle_count: 2
-flip_duration: 520
-flip_stagger: 45
+type: custom:split-flap-card
+source: text
+data_type: char
+text: Å
 ```
 
-## Entity and attribute display
-
-For entity mode, use:
+### Icon
 
 ```yaml
+type: custom:split-flap-card
+source: text
+data_type: icon
+icon: mdi:train
+theme: mechanical_gold
+```
+
+### Random animation
+
+```yaml
+type: custom:split-flap-card
+source: text
+text: CENTRAL
+cycle_mode: random
+cycle_duration: "00:00:01:000"
+cycle_count: 8
+```
+
+### Ordered animation
+
+```yaml
+type: custom:split-flap-card
+source: text
+text: CENTRAL
+cycle_mode: ordered
+cycle_duration: "00:00:01:000"
+```
+
+### Word-aware pagination
+
+```yaml
+type: custom:split-flap-card
 source: entity
 entity: input_text.split_flap_message
+segments_mode: manual
+segments: 10
+overflow_mode: paginate
+page_wrap: word
+page_interval: 4000
+page_loop: true
 ```
 
-For attribute mode, add:
+## Preview status and support
 
-```yaml
-attribute: temperature
-```
+The Preview status section summarizes the current source, data type, segment count, frame and depth.
 
-If an entity is not found, the card displays:
+The Support section shows local diagnostics and provides links to documentation and GitHub. The Report issue helper generates issue text locally; review it before opening GitHub.
 
-```text
-ENTITY NOT FOUND
-```
+## Accessibility and readability
 
-## Clock display
-
-For clock mode, use:
-
-```yaml
-source: clock
-clock_format: HH:mm:ss
-clock_tick_interval: 1000
-charset: custom
-custom_charset: " 0123456789:"
-segments: 8
-```
-
-Supported clock format tokens:
-
-- `HH`
-- `H`
-- `mm`
-- `ss`
-
-## Custom fonts
-
-Custom fonts can be used if they are already available in Home Assistant, your theme or the browser environment.
-
-Example:
-
-```yaml
-font_family: "Roboto Condensed, Arial Narrow, sans-serif"
-font_size: 52
-font_weight: 900
-```
-
-If you load or upload fonts yourself, make sure you have the correct rights and licenses.
-
-## Accessibility notes
-
-The card is designed for high-contrast display use cases such as dashboards, kiosks and information boards.
-
-For best readability:
-
-- Use enough contrast between `segment_background` and `text_color`.
-- Keep `segments` wide enough for the text you want to display.
-- Avoid very small `font_size` values on wall displays or tablets.
-- Prefer uppercase text for transit-board style layouts.
-
-## Future work
-
-Planned future work includes:
-
-- Auto-paging.
-- MDI/icon token rendering.
-- Symbol packs.
-- Airport/railway wayfinding presets.
-- Typography presets.
-- Custom stylesheet/font URL loader.
-- In-editor issue report helper.
-- Community library for shared themes and examples.
-- Import/export of reusable presets.
+- Use sufficient contrast between flap background and text.
+- Keep enough slots for the expected content, or enable pagination in Manual mode.
+- Avoid very small font sizes on wall displays and tablets.
+- Prefer reduced or disabled animation where motion is distracting.
+- The icon picker uses labelled buttons and keyboard-accessible native controls.
