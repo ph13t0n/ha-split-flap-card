@@ -47,6 +47,13 @@ test("ordered letter cycling stays inside the letter pool", () => {
   assert.deepEqual(card._cycleSequence("A", "Å"), ["B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","Å"]);
 });
 
+test("cross-content-type transitions flip directly to the target", () => {
+  const card = createCard({ cycle_mode: "random", cycle_count: 8 });
+  assert.deepEqual(card._cycleSequence("9", "A"), ["A"]);
+  assert.deepEqual(card._cycleSequence("mdi:train", "A"), ["A"]);
+  assert.deepEqual(card._cycleSequence("A", "mdi:train"), ["mdi:train"]);
+});
+
 test("digit cycling uses only digits and wraps from 9 to 0", () => {
   const card = createCard({ cycle_mode: "ordered" });
   assert.deepEqual(card._cycleSequence("8", "1"), ["9", "0", "1"]);
