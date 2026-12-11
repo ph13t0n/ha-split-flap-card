@@ -144,7 +144,7 @@ The intermediate sequence is selected from the same content type as the target:
 - Symbol to symbol: punctuation and symbols from the selected charset.
 - Icon to icon: the bundled 43-icon library.
 
-In `ordered` mode, the sequence follows the relevant pool order. In `random` mode, the card chooses the configured number of intermediate values from that pool. The total cycle duration is distributed across the intermediate values and final target.
+In `ordered` mode, the sequence follows the relevant pool order. In `random` mode, the card chooses the configured number of intermediate values from that pool. The total cycle duration is distributed across the intermediate values and final target. Transitions between different content types are direct and do not mix pools.
 
 Set `cycle_chars: false` for a direct flip without intermediate values.
 
