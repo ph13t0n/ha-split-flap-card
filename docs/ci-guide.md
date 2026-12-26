@@ -48,7 +48,30 @@ Settings → Rules → Rulesets → New branch ruleset:
 
 ## Release
 
-Se `docs/development.md`. Tagga bara en commit på `main` där alla kontroller är gröna.
+Uppdateringsrutan i Home Assistant visar texten i GitHub-releasen. En tagg utan release och en ändring i `CHANGELOG.md` räcker inte.
+
+Före release, i en PR:
+
+1. Höj versionen i `package.json` och i `SPLIT_FLAP_CARD_VERSION`, och kopiera kortfilen till `src/` och `dist/`.
+2. Skriv `docs/releases/vX.Y.Z.md` enligt mallen nedan.
+3. Uppdatera `CHANGELOG.md` samt versionsraden i `README.md` och `info.md`. README visas på kortets sida i Home Assistant.
+
+Efter merge: Releases → Draft a new release, tagg `vX.Y.Z` mot `main`, klistra in filens innehåll och publicera. Tagga bara en commit där alla kontroller är gröna.
+
+```markdown
+# Split-Flap Card vX.Y.Z
+
+## Nytt
+- Vad användaren kan göra nu
+
+## Rättat
+- Vilket problem som är löst
+
+## Att göra efter uppdatering
+- Ladda om dashboarden
+```
+
+Ny version syns inte direkt: egna repon kontrolleras ungefär var 48:e timme. Öppna kortets sida, meny (⋮) → **Update information**. Se [dokumentationen](https://www.home-assistant.io/integrations/marketplace/).
 
 ## AI-agenter
 

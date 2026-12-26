@@ -2,14 +2,24 @@
 
 ![Split-Flap Card primary logo](docs/assets/logo/split-flap-card-primary-logo.svg)
 
-![Split-Flap Card v1.0.0 release preview](docs/assets/images/split-flap-card-release-preview.svg)
+![The card flipping between messages](docs/assets/images/split-flap-card-demo.gif)
 
 A mechanical split-flap display card for Home Assistant dashboards. Designed for Lovelace, HACS, transit-style information boards, kiosks and high-contrast status displays.
 
-> **Stable release — v1.0.1**  
-> Maintenance release with no functional changes since v1.0.0. See the [v1.0.1 release notes](docs/releases/v1.0.1.md).
+> **Stable release — v1.0.2**  
+> Free and open source (MIT). No cloud, no dependencies, no external icon services.
 
-## v1.0.0 release highlights
+## Ideas for your dashboard
+
+*Illustrations (mockups), not screenshots. Layouts with two rows use more than one card or custom styling.*
+
+| Waiting room | Living room |
+|---|---|
+| ![Mockup: tablet in a waiting room](docs/images/tablet_mockup.jpg) | ![Mockup: TV in a living room](docs/images/tv_mockup.jpg) |
+| **Queue display** | **Animation steps** |
+| ![Mockup: queue number display](docs/images/waitroom_mockup.jpg) | ![Illustration: a flap transition in four steps](docs/images/social-preview.jpg) |
+
+## Highlights
 
 ### Configurable split-flap timer
 Set the total duration of a complete flap transition with `cycle_duration` and independently choose the number of intermediate values with `cycle_count`. The duration is distributed across the intermediate sequence and final target.
@@ -30,14 +40,18 @@ Icons are now a native content type with `data_type: icon`. The visual editor in
 
 ## Installation
 
-### HACS custom repository
+### Home Assistant Marketplace (2026.11 or newer)
 
-1. Open **HACS** in Home Assistant.
-2. Open **Custom repositories**.
-3. Add `https://github.com/ph13t0n/ha-split-flap-card`.
-4. Select **Dashboard**.
-5. Add the repository and install **Split-Flap Card**.
-6. Refresh the Home Assistant dashboard.
+1. Open **Settings → Marketplace**.
+2. Select **Add from link**.
+3. Enter `https://github.com/ph13t0n/ha-split-flap-card`.
+4. Install **Split-Flap Card** and reload the browser.
+
+### HACS (Home Assistant 2026.10 or older)
+
+1. Open **HACS → Custom repositories**.
+2. Add `https://github.com/ph13t0n/ha-split-flap-card` as a **Dashboard**.
+3. Install **Split-Flap Card** and reload the browser.
 
 Expected resource:
 
@@ -58,7 +72,7 @@ type: module
 After updating a manually installed file, use a new cache query, for example:
 
 ```yaml
-url: /local/ha-split-flap-card.js?v=1.0.1
+url: /local/ha-split-flap-card.js?v=1.0.2
 type: module
 ```
 
@@ -265,6 +279,10 @@ Built-in themes include:
 - [Troubleshooting](./docs/troubleshooting.md)
 - [Changelog](./CHANGELOG.md)
 - [Third-party notices and icon attribution](./docs/credits.md)
+
+## Feedback
+
+If you like the card, a ⭐ on GitHub helps others find it. Bug reports and ideas are welcome in [Issues](https://github.com/ph13t0n/ha-split-flap-card/issues).
 
 ## Security and privacy
 
