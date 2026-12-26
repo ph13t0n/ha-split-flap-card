@@ -6,8 +6,8 @@
 
 A mechanical split-flap display card for Home Assistant dashboards. Designed for Lovelace, HACS, transit-style information boards, kiosks and high-contrast status displays.
 
-> **Stable release — v1.0.0**  
-> Split-Flap Card v1.0.0 is officially published and available through HACS / Home Assistant Marketplace. PR #13 has been merged into `main`, and the `v1.0.0` GitHub release is live.
+> **Stable release — v1.0.1**  
+> Maintenance release with no functional changes since v1.0.0. See the [v1.0.1 release notes](docs/releases/v1.0.1.md).
 
 ## v1.0.0 release highlights
 
@@ -58,7 +58,7 @@ type: module
 After updating a manually installed file, use a new cache query, for example:
 
 ```yaml
-url: /local/ha-split-flap-card.js?v=1.0.0
+url: /local/ha-split-flap-card.js?v=1.0.1
 type: module
 ```
 

@@ -4,9 +4,21 @@ All notable changes to **Split-Flap Card** are documented here.
 
 This project follows semantic versioning.
 
-## v1.0.0 — Merged, awaiting publication
+## v1.0.1 — 2026-12-26
 
-The first major stable release has been merged into `main`. The public `v1.0.0` tag and GitHub Release remain pending publication.
+Maintenance release. No functional changes to the card.
+
+### Changed
+
+- Removed duplicate HACS validation workflows.
+- Build check now verifies that the root, `src` and `dist` runtime files are identical.
+- Added a CI guide and instructions for AI agents.
+
+---
+
+## v1.0.0 — 2026-12-11
+
+The first major stable release.
 
 Version 1.0.0 substantially expands the split-flap animation and presentation model. The headline improvements are **precise control over the flap cycle**, **choice of intermediate character traversal**, and **native icon content**.
 
