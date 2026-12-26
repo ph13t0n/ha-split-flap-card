@@ -2,7 +2,9 @@ name: Build check
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +25,11 @@ jobs:
 
       - name: Check JavaScript syntax
         run: npm run check
+
+      - name: Check that runtime copies are identical
+        run: |
+          cmp ha-split-flap-card.js src/ha-split-flap-card.js
+          cmp ha-split-flap-card.js dist/ha-split-flap-card.js
 
       - name: Run runtime tests
         run: npm test
