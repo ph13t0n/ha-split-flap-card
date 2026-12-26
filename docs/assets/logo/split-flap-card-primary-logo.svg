@@ -34,8 +34,8 @@
   </g>
 
   <g transform="translate(340 112)">
-    <text x="0" y="105" font-family="DIN Condensed, Barlow Condensed, Roboto Condensed, Arial Narrow, sans-serif" font-size="118" font-weight="900" letter-spacing="28" fill="url(#whiteText)">SPLIT-FLAP</text>
-    <text x="908" y="105" font-family="DIN Condensed, Barlow Condensed, Roboto Condensed, Arial Narrow, sans-serif" font-size="118" font-weight="900" letter-spacing="22" fill="url(#gold)">CARD</text>
-    <text x="4" y="190" font-family="DIN Condensed, Barlow Condensed, Roboto Condensed, Arial Narrow, sans-serif" font-size="44" font-weight="800" letter-spacing="36" fill="#4AA3B5">UI COMPONENTS THAT FLIP</text>
+    <text x="0" y="105" textLength="820" lengthAdjust="spacingAndGlyphs" font-family="DIN Condensed, Barlow Condensed, Roboto Condensed, Arial Narrow, sans-serif" font-size="118" font-weight="900" letter-spacing="28" fill="url(#whiteText)">SPLIT-FLAP</text>
+    <text x="900" y="105" textLength="350" lengthAdjust="spacingAndGlyphs" font-family="DIN Condensed, Barlow Condensed, Roboto Condensed, Arial Narrow, sans-serif" font-size="118" font-weight="900" letter-spacing="22" fill="url(#gold)">CARD</text>
+    <text x="4" y="190" textLength="1246" lengthAdjust="spacingAndGlyphs" font-family="DIN Condensed, Barlow Condensed, Roboto Condensed, Arial Narrow, sans-serif" font-size="44" font-weight="800" letter-spacing="36" fill="#4AA3B5">UI COMPONENTS THAT FLIP</text>
   </g>
 </svg>

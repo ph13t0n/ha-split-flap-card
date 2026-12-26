@@ -15,6 +15,7 @@ Du arbetar i `ph13t0n/ha-split-flap-card`, ett Lovelace-kort för Home Assistant
 - `ha-split-flap-card.js`, `src/ha-split-flap-card.js` och `dist/ha-split-flap-card.js` ska vara identiska. Ändra i roten och kopiera till de andra två.
 - Lägg inte till canary-filer eller andra kopior av kortet.
 - Behåll bakåtkompatibilitet för befintlig YAML.
+- En ny version ska alltid ha releasetext i `docs/releases/`, skriven för användaren, enligt avsnittet Release i `docs/ci-guide.md`.
 - Lägg inte till ett nytt arbetsflöde om en befintlig kontroll kan utökas.
 
 ## Innan du säger att du är klar
