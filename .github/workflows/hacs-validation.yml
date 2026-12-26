@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - release-v1.0.0-rc
   pull_request:
     branches:
       - main
