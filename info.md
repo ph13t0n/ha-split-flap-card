@@ -2,9 +2,9 @@
 
 A Home Assistant Lovelace custom card for mechanical split-flap displays.
 
-> **Status: Stable — v1.0.1**
+> **Status: Stable — v1.0.2**
 >
-> Maintenance release with no functional changes since v1.0.0.
+> Install it from link in the Home Assistant Marketplace, or as a HACS custom repository.
 
 Split-Flap Card renders static text, entity states, entity attributes and a browser-based clock as a mechanical split-flap display. Its visual direction draws on transit displays, airport signage, railway information boards and high-contrast wayfinding systems.
 

@@ -4,6 +4,16 @@ All notable changes to **Split-Flap Card** are documented here.
 
 This project follows semantic versioning.
 
+## v1.0.2 — 2026-12-26
+
+No functional changes to the card.
+
+- New animated demo and usage mockups in the README.
+- Fixed the clipped logo.
+- Updated installation steps for the Home Assistant Marketplace.
+
+---
+
 ## v1.0.1 — 2026-12-26
 
 Maintenance release. No functional changes to the card.
