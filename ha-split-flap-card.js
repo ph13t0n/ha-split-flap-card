@@ -1,4 +1,4 @@
-const SPLIT_FLAP_CARD_VERSION = "1.1.0";
+const SPLIT_FLAP_CARD_VERSION = "1.0.3";
 const SFC_REPO_URL = "https://github.com/ph13t0n/ha-split-flap-card";
 const SFC_ISSUE_URL = `${SFC_REPO_URL}/issues/new`;
 const SFC_DEFAULT_TEXT = "SPLIT-FLAP";
@@ -630,7 +630,7 @@ class HASplitFlapCard extends HTMLElement {
       ".display{display:flex;align-items:center;gap:" + gap + "px;min-width:0;overflow:hidden;perspective:1100px;transform:" + (c.display_depth === "recessed" ? "translateY(1px)" : "none") + "}",
       ".tile{position:relative;flex:0 0 " + width + "px;width:" + width + "px;height:" + height + "px;border-radius:" + radius + "px;overflow:hidden;background:" + this._css(c.segment_background, "#101010") + ";border:1px solid " + this._css(c.segment_border_color, "#313131") + ";box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -12px 18px rgba(0,0,0,.42),0 4px 10px rgba(0,0,0,.62);transform-style:preserve-3d}",
       ".space{opacity:.82}",
-      ".flap svg{position:absolute;width:var(--sfc-icon-size);height:var(--sfc-icon-size);fill:currentColor;display:block}",
+      ".flap svg{position:absolute;width:var(--sfc-icon-size);height:var(--sfc-icon-size);fill:currentColor;display:block;left:calc(var(--sfc-icon-size)*-.5)}",
       ".top svg{bottom:calc(var(--sfc-icon-size)*-.5)}.bottom svg{top:calc(var(--sfc-icon-size)*-.5)}",
       ".flap{position:absolute;left:0;right:0;height:50%;overflow:hidden;display:flex;justify-content:center;color:" + this._css(c.text_color, "#ffc02e") + ";font-family:" + this._font(c.font_family) + ";font-size:" + fontSize + "px;font-weight:" + this._weight(c.font_weight) + ";font-style:" + (c.font_style === "italic" ? "italic" : "normal") + ";letter-spacing:" + letterSpacing + "px;line-height:1;backface-visibility:hidden;transform-style:preserve-3d;" + glow + "}",
       ".top{top:0;z-index:5;align-items:flex-end;transform-origin:bottom center;background:linear-gradient(180deg," + this._css(c.segment_background_top, "#252525") + "," + this._css(c.segment_background, "#101010") + ")}",
