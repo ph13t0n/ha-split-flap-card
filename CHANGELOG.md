@@ -4,6 +4,12 @@ All notable changes to **Split-Flap Card** are documented here.
 
 This project follows semantic versioning.
 
+## v1.0.3 — 2026-12-27
+
+- Fixed: icons (`data_type: icon`) were shifted and clipped on the flaps.
+- Replaced the damaged `icon.png`.
+- README: teaser for Flap Studio.
+
 ## v1.0.2 — 2026-12-26
 
 No functional changes to the card.
