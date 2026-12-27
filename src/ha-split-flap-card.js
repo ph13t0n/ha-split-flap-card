@@ -1,4 +1,4 @@
-const SPLIT_FLAP_CARD_VERSION = "1.0.2";
+const SPLIT_FLAP_CARD_VERSION = "1.0.3";
 const SFC_REPO_URL = "https://github.com/ph13t0n/ha-split-flap-card";
 const SFC_ISSUE_URL = `${SFC_REPO_URL}/issues/new`;
 const SFC_DEFAULT_TEXT = "SPLIT-FLAP";
