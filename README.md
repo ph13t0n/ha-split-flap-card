@@ -9,6 +9,18 @@ A mechanical split-flap display card for Home Assistant dashboards. Designed for
 > **Stable release — v1.0.2**  
 > Free and open source (MIT). No cloud, no dependencies, no external icon services.
 
+## ✈ Coming soon: Flap Studio
+
+*Community looks for Split-Flap Card.*
+
+**Your board. Your style. Now boarding.**
+
+Design your own split-flap look: colours, type, frame and motion. Save it, share it, and borrow a favourite from someone else. Gold departure hall, calm waiting-room blue or paper-white flaps?
+
+Free and community made. Your text and entities stay with you.
+
+*Flap Studio is in the workshop. Stay tuned.*
+
 ## Ideas for your dashboard
 
 *Illustrations (mockups), not screenshots. Layouts with two rows use more than one card or custom styling.*
