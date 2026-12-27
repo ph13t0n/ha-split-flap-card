@@ -112,9 +112,91 @@ const SFC_DEFAULTS = {
   segment_radius: 7, frame_style: "classic", decorative_screws: true, display_depth: "raised",
   card_background: "#030303", frame_background: "#050505",
   overflow_mode: "truncate", page_wrap: "word", page_interval: 3500, page_loop: true,
-  flip_duration: 460, flip_stagger: 25, step_interval: 55,
+  flip_duration: 460, flip_stagger: 25, step_interval: 75,
+  flip_timing: "total", sound: false, sound_volume: 60, sound_sync: 0, sound_motor: false,
   cycle_mode: "random", cycle_duration: "00:00:01:000", cycle_count: 8
 };
+
+// Flap sound, generated in the browser. One short clack per flap, per segment.
+const sfcAudio = { ctx: null, clicks: [], buses: new Map(), moving: new Map() };
+
+function sfcMakeClick(ctx) {
+  const rate = ctx.sampleRate, length = Math.floor(rate * 0.05);
+  const buffer = ctx.createBuffer(1, length, rate), data = buffer.getChannelData(0);
+  const body = 170 + Math.random() * 90;
+  let low = 0, previous = 0;
+  for (let i = 0; i < length; i++) {
+    const t = i / rate, noise = Math.random() * 2 - 1;
+    low += 0.45 * (noise - low);
+    const band = low - previous * 0.6;
+    previous = low;
+    let v = band * Math.exp(-t / 0.0045) * 0.9;
+    v += Math.sin(2 * Math.PI * body * t) * Math.exp(-t / 0.011) * 0.45;
+    if (t > 0.008 && t < 0.02) v += noise * Math.exp(-(t - 0.008) / 0.0025) * 0.18;
+    data[i] = v;
+  }
+  return buffer;
+}
+
+function sfcAudioContext() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return null;
+  if (!sfcAudio.ctx) {
+    sfcAudio.ctx = new AudioContext();
+    sfcAudio.clicks = Array.from({ length: 10 }, () => sfcMakeClick(sfcAudio.ctx));
+    // Browsers keep audio off until the page has been tapped or a key pressed.
+    const unlock = () => { if (sfcAudio.ctx.state === "suspended") sfcAudio.ctx.resume(); };
+    ["pointerdown", "keydown", "touchend"].forEach(type => window.addEventListener(type, unlock, { capture: true, passive: true }));
+    unlock();
+  }
+  return sfcAudio.ctx;
+}
+
+/** One output chain (and motor) per volume level. */
+function sfcBus(volume) {
+  const ctx = sfcAudio.ctx;
+  if (!sfcAudio.buses.has(volume)) {
+    const input = ctx.createDynamicsCompressor(), out = ctx.createGain();
+    out.gain.value = volume / 100;
+    input.connect(out);
+    out.connect(ctx.destination);
+    const osc = ctx.createOscillator(), filter = ctx.createBiquadFilter(), motor = ctx.createGain();
+    osc.type = "sawtooth"; osc.frequency.value = 110;
+    filter.type = "lowpass"; filter.frequency.value = 380;
+    motor.gain.value = 0;
+    osc.connect(filter).connect(motor).connect(out);
+    osc.start();
+    sfcAudio.buses.set(volume, { input, motor });
+  }
+  return sfcAudio.buses.get(volume);
+}
+
+function sfcMotor() {
+  if (!sfcAudio.ctx) return;
+  const running = new Set([...sfcAudio.moving.values()].filter(item => item.motor).map(item => item.volume));
+  for (const [volume, bus] of sfcAudio.buses) bus.motor.gain.setTargetAtTime(running.has(volume) ? 0.035 : 0, sfcAudio.ctx.currentTime, 0.03);
+}
+
+function sfcStopSound(tile) {
+  if (sfcAudio.moving.delete(tile)) sfcMotor();
+}
+
+function sfcClack({ volume, position, delay, last }) {
+  const ctx = sfcAudioContext();
+  if (!ctx || ctx.state !== "running" || document.hidden) return;
+  const source = ctx.createBufferSource(), gain = ctx.createGain();
+  source.buffer = sfcAudio.clicks[Math.floor(Math.random() * sfcAudio.clicks.length)];
+  source.playbackRate.value = 2 ** ((Math.random() * 100 - 50) / 1200);
+  gain.gain.value = (last ? 0.9 : 0.55) / Math.sqrt(Math.max(1, sfcAudio.moving.size / 3));
+  let node = source.connect(gain);
+  if (ctx.createStereoPanner) {
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = position;
+    node = node.connect(pan);
+  }
+  node.connect(sfcBus(volume).input);
+  source.start(ctx.currentTime + delay + Math.random() * 0.006);
+}
 
 class HASplitFlapCard extends HTMLElement {
   static getStubConfig() {
@@ -172,7 +254,7 @@ class HASplitFlapCard extends HTMLElement {
       page_loop: config.page_loop !== false,
       flip_duration: config.flip_duration ?? 460,
       flip_stagger: config.flip_stagger ?? 25,
-      step_interval: config.step_interval ?? 55,
+      step_interval: config.step_interval ?? 75,
       cycle_mode: config.cycle_mode || "random",
       cycle_duration: config.cycle_duration ?? "00:00:01:000",
       cycle_count: config.cycle_count ?? 8,
@@ -339,6 +421,23 @@ class HASplitFlapCard extends HTMLElement {
     if (type === "symbol") return chars.filter(ch => /^[\p{P}\p{S}]/u.test(ch));
     return [];
   }
+  _drumSequence(from, to) {
+    if (this._cycleType(to) === "icon" || this._cycleType(from) === "icon") {
+      const icons = SFC_MDI_ICON_KEYS, start = icons.indexOf(from), end = icons.indexOf(to);
+      if (start < 0 || end < 0) return [to];
+      return Array.from({ length: (end - start + icons.length) % icons.length }, (_, i) => icons[(start + i + 1) % icons.length]);
+    }
+    const key = this._config.charset || this._config.language || "sv";
+    const charset = key === "custom" ? String(this._config.custom_charset || "") : (SFC_CHARSETS[key] || SFC_CHARSETS.sv);
+    const upper = value => String(value).toLocaleUpperCase("sv-SE");
+    const drum = /^[0-9]$/.test(from) && /^[0-9]$/.test(to) ? Array.from("0123456789") : [...new Set([" ", ...sfcGraphemes(charset).map(upper), ..."←↑→↓↗↘★●▲♥✈"])];
+    const start = drum.indexOf(upper(from)), end = drum.indexOf(upper(to));
+    if (start < 0 || end < 0) return [to];
+    const lower = String(to) !== upper(to);
+    const sequence = Array.from({ length: (end - start + drum.length) % drum.length }, (_, i) => drum[(start + i + 1) % drum.length]).map(ch => (lower ? ch.toLocaleLowerCase("sv-SE") : ch));
+    if (sequence.length) sequence[sequence.length - 1] = to;
+    return sequence.length ? sequence : [to];
+  }
   _cycleSequence(from, to) {
     if (from === to) return [to];
     if (this._cycleType(from) !== this._cycleType(to)) return [to];
@@ -383,10 +482,13 @@ class HASplitFlapCard extends HTMLElement {
   _clearCycleTimers(index = null) {
     if (index !== null) {
       (this._cycleTimers.get(index) || []).forEach(timer => clearTimeout(timer));
+      const tile = this.shadowRoot?.querySelectorAll(".tile")[index];
+      if (tile) sfcStopSound(tile);
       this._cycleTimers.delete(index);
       return;
     }
     for (const timers of this._cycleTimers.values()) timers.forEach(timer => clearTimeout(timer));
+    this.shadowRoot?.querySelectorAll(".tile").forEach(sfcStopSound);
     this._cycleTimers.clear();
   }
   _iconElement(key) {
@@ -416,23 +518,40 @@ class HASplitFlapCard extends HTMLElement {
   }
   _animateTile(tile, previous, next, index) {
     this._clearCycleTimers(index);
-    const sequence = this._config.cycle_chars === false ? [next] : this._cycleSequence(previous, next);
+    const mechanical = this._config.flip_timing === "mechanical";
+    const sequence = this._config.cycle_chars === false ? [next] : mechanical ? this._drumSequence(previous, next) : this._cycleSequence(previous, next);
     const stagger = this._num(this._config.flip_stagger, 25, 0, 250) * index;
-    const duration = this._cycleDurationMs();
-    const step = sequence.length > 1 ? duration / sequence.length : 0;
-    const flapDuration = sequence.length > 1 ? Math.max(20, Math.min(this._num(this._config.flip_duration, 460, 120, 2000), step)) : this._num(this._config.flip_duration, 460, 120, 2000);
+    const maximum = this._num(this._config.flip_duration, 460, 120, 2000);
+    // Mechanical: every flap takes the same time, so each segment stops on its own.
+    const step = mechanical ? this._num(this._config.step_interval, 75, 40, 500) : sequence.length > 1 ? this._cycleDurationMs() / sequence.length : 0;
+    const flapDuration = mechanical ? step : sequence.length > 1 ? Math.max(20, Math.min(maximum, step)) : maximum;
     tile.style.setProperty("--sfc-flip-duration", flapDuration + "ms");
     tile.style.setProperty("--sfc-flip-delay", "0ms");
+    const animate = this._config.animation !== false;
+    const sound = animate && (this._config.sound === true || this._config.sound === "true");
+    const volume = Math.round(this._num(this._config.sound_volume, 60, 0, 100));
+    const sync = sound ? this._num(this._config.sound_sync, 0, 0, 400) : 0;
+    const total = tile.parentElement?.children.length || 1;
+    const position = total > 1 ? (index / (total - 1)) * 1.2 - 0.6 : 0;
     const timers = [];
-    sequence.forEach((character, stepIndex) => {
-      const timer = setTimeout(() => {
-        this._setTileChar(tile, character, this._config.animation !== false);
-        const active = this._cycleTimers.get(index) || [];
-        this._cycleTimers.set(index, active.filter(item => item !== timer));
-      }, stagger + (sequence.length > 1 ? Math.round((stepIndex + 1) * step) : 0));
-      timers.push(timer);
-    });
     this._cycleTimers.set(index, timers);
+    sequence.forEach((character, stepIndex) => {
+      const last = stepIndex === sequence.length - 1;
+      const at = mechanical ? stagger + stepIndex * step : stagger + (sequence.length > 1 ? Math.round((stepIndex + 1) * step) : 0);
+      timers.push(setTimeout(() => {
+        if (!sound) {
+          this._setTileChar(tile, character, animate);
+          return;
+        }
+        if (sfcAudioContext()) {
+          sfcAudio.moving.set(tile, { volume, motor: this._config.sound_motor === true || this._config.sound_motor === "true" });
+          sfcClack({ volume, position, delay: (flapDuration * 0.75) / 1000, last });
+          sfcMotor();
+        }
+        timers.push(setTimeout(() => this._setTileChar(tile, character, animate), sync));
+        if (last) timers.push(setTimeout(() => sfcStopSound(tile), flapDuration));
+      }, at));
+    });
   }
   _render() {
     const dataType = this._config.data_type || "text";
@@ -594,7 +713,8 @@ class SplitFlapCardEditor extends HTMLElement {
   _set(k,v,render=true){const n={...this._config,[k]:v};if(v===""&&!["text","entity","attribute","font_family","font_stylesheet","clock_format"].includes(k))delete n[k];if(k==="source"){if(v==="text"){delete n.entity;delete n.attribute;if(!n.text)n.text=SFC_DEFAULT_TEXT}if(v==="entity")delete n.text;if(v==="clock"){delete n.entity;delete n.attribute;if(!n.text)n.text=SFC_DEFAULT_TEXT;if(!n.clock_format)n.clock_format="HH:mm:ss";if(!n.segments_mode)n.segments_mode="auto"}}if(k==="frame_style"&&v==="none")n.decorative_screws=false;if(k==="segments_mode"&&v==="auto")delete n.segments;this._config=n;this._fire();render?this._render():(this._updateSummary(),this._updateDiagnostics())}
   _setDraft(k,v){this._config={...this._config,[k]:v};this._updateSummary();this._updateDiagnostics()} _numDraft(k,v){const n={...this._config};if(v==="")delete n[k];else{const x=Number(v);n[k]=Number.isFinite(x)?x:v}this._config=n;this._updateSummary();this._updateDiagnostics()} _num(k,v,render=false){const n={...this._config};if(v==="")delete n[k];else{const x=Number(v);if(Number.isFinite(x))n[k]=x}this._config=n;this._fire();render?this._render():(this._updateSummary(),this._updateDiagnostics())}
   _fire(){this.dispatchEvent(new CustomEvent("config-changed",{bubbles:true,composed:true,detail:{config:this._config}}))}
-  _render(){const source=this._source(),theme=this._v("theme","mechanical_gold"),preset=this._v("font_preset","theme_default"),segmentsMode=this._segmentsMode(),frameStyle=this._v("frame_style","classic");this.shadowRoot.innerHTML=`${this._styles()}<div class="editor"><div class="hero"><div class="hero-title"><strong>Split-Flap Card</strong><span>${SPLIT_FLAP_CARD_VERSION}</span></div><div class="hint">Stable release candidate v1.0.0: grapheme-safe character mode, 43 local MDI icons and configurable content-aware flap cycling.</div></div><section class="section"><div class="section-title">Content</div><div class="body"><div class="grid">${this._select("source","Source",source,{text:"Text",entity:"Entity / Sensor",clock:"Clock"})}${this._select("data_type","Data type",this._v("data_type","text"),{text:"Text",char:"Single character (char)",icon:"Pictogrammers icon"})}${this._select("segments_mode","Segments mode",segmentsMode,{auto:"Auto — follows output length",manual:"Manual — fixed segment count"})}</div>${segmentsMode==="manual"?this._number("segments","Segments",this._v("segments",16),1,160,"Default: 16"):this._info("Auto segments",`Current output length: ${this._effectivePreviewLength()}`)}${segmentsMode==="manual"?`<div class="grid">${this._select("overflow_mode","Overflow",this._v("overflow_mode","truncate"),{truncate:"Truncate",paginate:"Paginate"})}${this._select("page_wrap","Page wrapping",this._v("page_wrap","word"),{word:"Word-aware",char:"Character chunks"})}</div>${this._v("overflow_mode","truncate")==="paginate"?`<div class="grid">${this._number("page_interval","Page interval",this._v("page_interval",3500),500,60000,"Default: 3500 ms")}${this._check("page_loop","Loop pages",this._v("page_loop",true))}</div>${this._info("Pagination","Requires Manual segments. Long words are hyphenated when word wrapping is selected.")}`:""}`:""}${this._v("data_type","text")!=="icon"&&source==="text"?this._input("text",this._v("data_type","text")==="char"?"Character":"Text",this._v("text",SFC_DEFAULT_TEXT),this._v("data_type","text")==="char"?"Enter one character or grapheme":"Text to show on the split-flap display"):""}${this._v("data_type","text")==="icon"?this._iconPicker():""}${this._v("data_type","text")==="char"?this._info("Single-character mode","Only the first complete Unicode grapheme is displayed, including combined accents and emoji sequences."):""}${this._v("data_type","text")!=="icon"&&source==="entity"?this._input("entity","Entity",this._v("entity",""),"input_text.split_flap_message")+this._input("attribute","Attribute",this._v("attribute",""),"Optional attribute"):""}${this._v("data_type","text")!=="icon"&&source==="clock"?`<div class="grid">${this._input("clock_format","Clock format",this._v("clock_format","HH:mm:ss"),"HH:mm, HH:mm:ss, h:mm A")}${this._number("clock_tick_interval","Clock tick interval",this._v("clock_tick_interval",1000),250,60000,"Default: 1000")}</div>${this._info("Supported clock formats","Examples: HH:mm, HH:mm:ss, h:mm A. HH/H = 24-hour, h/hh = 12-hour, mm = minutes, ss = seconds, A = AM/PM.")}`:""}${this._v("data_type","text")!=="icon"?`<div class="grid">${this._select("language","Language",this._v("language","sv"),{en:"English",sv:"Swedish",nordic:"Nordic",western:"Western"})}${this._select("charset","Charset",this._v("charset",this._v("language","sv")),{en:"English",sv:"Swedish",nordic:"Nordic",western:"Western",weather:"Weather",weather_sv:"Weather Swedish",extended:"Extended",custom:"Custom"})}${this._v("charset",this._v("language","sv"))==="custom"?this._input("custom_charset","Custom character set",this._v("custom_charset",""),"Characters in flap order"):""}</div>`:""}</div></section><section class="section"><div class="section-title">Appearance</div><div class="body"><div class="grid">${this._select("theme","Theme",theme,Object.fromEntries(Object.entries(SFC_THEMES).map(([k,v])=>[k,v.label])))}${this._select("align","Align",this._v("align","center"),{left:"Left",center:"Center",right:"Right"})}</div><div class="grid">${this._select("text_transform","Text transform",this._v("text_transform","uppercase"),{uppercase:"Uppercase",lowercase:"Lowercase",none:"None"})}${this._number("font_size","Font size",this._v("font_size",""),6,220,"Default: 60")}</div>${this._select("font_preset","Font preset",preset,Object.fromEntries(Object.entries(SFC_FONT_PRESETS).map(([k,v])=>[k,v.label])))}<div class="compact-hint" data-preset-description></div>${this._themePreview(preset,theme)}<div class="grid">${this._select("frame_style","Display frame",frameStyle,{none:"None",classic:"Classic frame",heavy:"Heavy frame"})}${this._select("display_depth","Split-flap layer",this._v("display_depth","raised"),{flat:"Flat",raised:"Raised / above frame",recessed:"Recessed / behind frame"})}</div>${this._check("decorative_screws","Decorative screws",frameStyle!=="none"&&this._v("decorative_screws",true),frameStyle==="none")}${frameStyle==="none"?this._info("Screws disabled","Decorative screws are only available when a display frame is active."):""}</div></section><section class="section"><div class="section-title">Motion</div><div class="body"><div class="checks">${this._check("animation","Animation",this._v("animation",true))}${this._check("initial_animation","Initial animation",this._v("initial_animation",true))}${this._check("cycle_chars","Cycle intermediate characters",this._v("cycle_chars",true))}</div><div class="grid">${this._select("cycle_mode","Intermediate sequence",this._v("cycle_mode","random"),{random:"Random",ordered:"Charset order"})}${this._number("cycle_count","Random intermediate flips",this._v("cycle_count",8),0,40,"Default: 8")}</div><div class="grid">${this._input("cycle_duration","Total cycle time (HH:MM:SS:MS)",this._v("cycle_duration","00:00:01:000"),"00:00:01:000")}${this._number("flip_duration","Maximum flap duration",this._v("flip_duration",460),120,2000,"Default: 460 ms")}</div><div class="grid">${this._number("flip_stagger","Segment cascade delay",this._v("flip_stagger",25),0,250,"Default: 25 ms")}</div>${this._info("Mechanical timing","The total cycle time is shared across intermediate flips and the final target. Letters cycle only through letters, digits through digits, and punctuation/symbols through the selected symbol set. Random is the default.")}</div></section><details ${this._advanced?"open":""}><summary>Advanced styling</summary><div class="body"><div class="grid">${this._number("segment_width","Segment width",this._v("segment_width",""),8,180,"Default: 48")}${this._number("segment_height","Segment height",this._v("segment_height",""),16,240,"Default: 78")}</div><div class="grid">${this._number("segment_gap","Segment gap",this._v("segment_gap",""),0,80,"Default: 6")}${this._number("segment_radius","Segment radius",this._v("segment_radius",""),0,40,"Default: 7")}</div><div class="grid">${this._number("letter_spacing","Letter spacing",this._v("letter_spacing",""),-20,40,"Default: -1")}${this._number("letter_vertical_offset","Letter vertical offset",this._v("letter_vertical_offset",""),-80,80,"Default: -9")}</div><div class="grid">${this._input("font_family","Font family",this._v("font_family",""),"Example: Bitter, serif")}${this._input("text_color","Text color",this._v("text_color",""),"Theme default")}</div></div></details><section class="section summary-section"><div class="section-title">Preview status</div><div class="body"><div class="compact-hint" data-preview-summary></div></div></section><section class="section support-section"><div class="section-title">Support</div><div class="body"><div class="diagnostics" data-diagnostics></div><div class="links"><button type="button" data-url="${SFC_REPO_URL}/blob/main/docs/UI_EDITOR_MANUAL.md">Manual</button><button type="button" data-url="${SFC_REPO_URL}/blob/main/SUPPORT.md">Support docs</button><button type="button" data-report>Report issue</button></div></div></section></div>${this._supportOpen?this._reportModal():""}`;this._applyThemePreview(preset,theme);this._bind();this._updateSummary();this._updateDiagnostics()}
+  _render(){const source=this._source(),theme=this._v("theme","mechanical_gold"),preset=this._v("font_preset","theme_default"),segmentsMode=this._segmentsMode(),frameStyle=this._v("frame_style","classic");this.shadowRoot.innerHTML=`${this._styles()}<div class="editor"><div class="hero"><div class="hero-title"><strong>Split-Flap Card</strong><span>${SPLIT_FLAP_CARD_VERSION}</span></div><div class="hint">Stable release candidate v1.0.0: grapheme-safe character mode, 43 local MDI icons and configurable content-aware flap cycling.</div></div><section class="section"><div class="section-title">Content</div><div class="body"><div class="grid">${this._select("source","Source",source,{text:"Text",entity:"Entity / Sensor",clock:"Clock"})}${this._select("data_type","Data type",this._v("data_type","text"),{text:"Text",char:"Single character (char)",icon:"Pictogrammers icon"})}${this._select("segments_mode","Segments mode",segmentsMode,{auto:"Auto — follows output length",manual:"Manual — fixed segment count"})}</div>${segmentsMode==="manual"?this._number("segments","Segments",this._v("segments",16),1,160,"Default: 16"):this._info("Auto segments",`Current output length: ${this._effectivePreviewLength()}`)}${segmentsMode==="manual"?`<div class="grid">${this._select("overflow_mode","Overflow",this._v("overflow_mode","truncate"),{truncate:"Truncate",paginate:"Paginate"})}${this._select("page_wrap","Page wrapping",this._v("page_wrap","word"),{word:"Word-aware",char:"Character chunks"})}</div>${this._v("overflow_mode","truncate")==="paginate"?`<div class="grid">${this._number("page_interval","Page interval",this._v("page_interval",3500),500,60000,"Default: 3500 ms")}${this._check("page_loop","Loop pages",this._v("page_loop",true))}</div>${this._info("Pagination","Requires Manual segments. Long words are hyphenated when word wrapping is selected.")}`:""}`:""}${this._v("data_type","text")!=="icon"&&source==="text"?this._input("text",this._v("data_type","text")==="char"?"Character":"Text",this._v("text",SFC_DEFAULT_TEXT),this._v("data_type","text")==="char"?"Enter one character or grapheme":"Text to show on the split-flap display"):""}${this._v("data_type","text")==="icon"?this._iconPicker():""}${this._v("data_type","text")==="char"?this._info("Single-character mode","Only the first complete Unicode grapheme is displayed, including combined accents and emoji sequences."):""}${this._v("data_type","text")!=="icon"&&source==="entity"?this._input("entity","Entity",this._v("entity",""),"input_text.split_flap_message")+this._input("attribute","Attribute",this._v("attribute",""),"Optional attribute"):""}${this._v("data_type","text")!=="icon"&&source==="clock"?`<div class="grid">${this._input("clock_format","Clock format",this._v("clock_format","HH:mm:ss"),"HH:mm, HH:mm:ss, h:mm A")}${this._number("clock_tick_interval","Clock tick interval",this._v("clock_tick_interval",1000),250,60000,"Default: 1000")}</div>${this._info("Supported clock formats","Examples: HH:mm, HH:mm:ss, h:mm A. HH/H = 24-hour, h/hh = 12-hour, mm = minutes, ss = seconds, A = AM/PM.")}`:""}${this._v("data_type","text")!=="icon"?`<div class="grid">${this._select("language","Language",this._v("language","sv"),{en:"English",sv:"Swedish",nordic:"Nordic",western:"Western"})}${this._select("charset","Charset",this._v("charset",this._v("language","sv")),{en:"English",sv:"Swedish",nordic:"Nordic",western:"Western",weather:"Weather",weather_sv:"Weather Swedish",extended:"Extended",custom:"Custom"})}${this._v("charset",this._v("language","sv"))==="custom"?this._input("custom_charset","Custom character set",this._v("custom_charset",""),"Characters in flap order"):""}</div>`:""}</div></section><section class="section"><div class="section-title">Appearance</div><div class="body"><div class="grid">${this._select("theme","Theme",theme,Object.fromEntries(Object.entries(SFC_THEMES).map(([k,v])=>[k,v.label])))}${this._select("align","Align",this._v("align","center"),{left:"Left",center:"Center",right:"Right"})}</div><div class="grid">${this._select("text_transform","Text transform",this._v("text_transform","uppercase"),{uppercase:"Uppercase",lowercase:"Lowercase",none:"None"})}${this._number("font_size","Font size",this._v("font_size",""),6,220,"Default: 60")}</div>${this._select("font_preset","Font preset",preset,Object.fromEntries(Object.entries(SFC_FONT_PRESETS).map(([k,v])=>[k,v.label])))}<div class="compact-hint" data-preset-description></div>${this._themePreview(preset,theme)}<div class="grid">${this._select("frame_style","Display frame",frameStyle,{none:"None",classic:"Classic frame",heavy:"Heavy frame"})}${this._select("display_depth","Split-flap layer",this._v("display_depth","raised"),{flat:"Flat",raised:"Raised / above frame",recessed:"Recessed / behind frame"})}</div>${this._check("decorative_screws","Decorative screws",frameStyle!=="none"&&this._v("decorative_screws",true),frameStyle==="none")}${frameStyle==="none"?this._info("Screws disabled","Decorative screws are only available when a display frame is active."):""}</div></section>${this._soundSection()}<section class="section"><div class="section-title">Motion</div><div class="body"><div class="checks">${this._check("animation","Animation",this._v("animation",true))}${this._check("initial_animation","Initial animation",this._v("initial_animation",true))}${this._check("cycle_chars","Cycle intermediate characters",this._v("cycle_chars",true))}</div><div class="grid">${this._select("cycle_mode","Intermediate sequence",this._v("cycle_mode","random"),{random:"Random",ordered:"Charset order"})}${this._number("cycle_count","Random intermediate flips",this._v("cycle_count",8),0,40,"Default: 8")}</div><div class="grid">${this._input("cycle_duration","Total cycle time (HH:MM:SS:MS)",this._v("cycle_duration","00:00:01:000"),"00:00:01:000")}${this._number("flip_duration","Maximum flap duration",this._v("flip_duration",460),120,2000,"Default: 460 ms")}</div><div class="grid">${this._number("flip_stagger","Segment cascade delay",this._v("flip_stagger",25),0,250,"Default: 25 ms")}</div>${this._info("Mechanical timing","The total cycle time is shared across intermediate flips and the final target. Letters cycle only through letters, digits through digits, and punctuation/symbols through the selected symbol set. Random is the default.")}</div></section><details ${this._advanced?"open":""}><summary>Advanced styling</summary><div class="body"><div class="grid">${this._number("segment_width","Segment width",this._v("segment_width",""),8,180,"Default: 48")}${this._number("segment_height","Segment height",this._v("segment_height",""),16,240,"Default: 78")}</div><div class="grid">${this._number("segment_gap","Segment gap",this._v("segment_gap",""),0,80,"Default: 6")}${this._number("segment_radius","Segment radius",this._v("segment_radius",""),0,40,"Default: 7")}</div><div class="grid">${this._number("letter_spacing","Letter spacing",this._v("letter_spacing",""),-20,40,"Default: -1")}${this._number("letter_vertical_offset","Letter vertical offset",this._v("letter_vertical_offset",""),-80,80,"Default: -9")}</div><div class="grid">${this._input("font_family","Font family",this._v("font_family",""),"Example: Bitter, serif")}${this._input("text_color","Text color",this._v("text_color",""),"Theme default")}</div></div></details><section class="section summary-section"><div class="section-title">Preview status</div><div class="body"><div class="compact-hint" data-preview-summary></div></div></section><section class="section support-section"><div class="section-title">Support</div><div class="body"><div class="diagnostics" data-diagnostics></div><div class="links"><button type="button" data-url="${SFC_REPO_URL}/blob/main/docs/UI_EDITOR_MANUAL.md">Manual</button><button type="button" data-url="${SFC_REPO_URL}/blob/main/SUPPORT.md">Support docs</button><button type="button" data-report>Report issue</button></div></div></section></div>${this._supportOpen?this._reportModal():""}`;this._applyThemePreview(preset,theme);this._bind();this._updateSummary();this._updateDiagnostics()}
+  _soundSection(){return `<section class="section"><div class="section-title">Sound and timing</div><div class="body"><div class="checks">${this._check("sound","Flap sound",this._v("sound",false))}${this._check("sound_motor","Motor hum",this._v("sound_motor",false))}</div><div class="grid">${this._number("sound_volume","Volume",this._v("sound_volume",""),0,100,"Default: 60")}${this._number("sound_sync","Sync for wireless audio (ms)",this._v("sound_sync",""),0,400,"Default: 0")}</div><div class="grid">${this._select("flip_timing","Flip timing",this._v("flip_timing","total"),{total:"Total cycle time",mechanical:"Mechanical: same time per flap"})}${this._number("step_interval","Time per flap (mechanical, ms)",this._v("step_interval",""),40,500,"Default: 75")}</div>${this._info("Sound","Browsers play sound only after the dashboard has been tapped once.")}</div></section>`}
   _iconPicker(){const selected=this._v("icon","mdi:train");return `<div class="icon-picker"><div class="compact-hint">Select one of the 43 bundled monochrome Material Design Icons.</div>${SFC_MDI_ICON_GROUPS.map(group=>`<div class="icon-group"><div class="icon-group-title">${this._e(group)}</div><div class="icon-grid">${Object.entries(SFC_MDI_ICONS).filter(([,icon])=>icon.category===group).map(([key,icon])=>`<button type="button" class="icon-choice${key===selected?" selected":""}" data-icon="${this._e(key)}" title="${this._e(icon.label)}" aria-label="${this._e(icon.label)}">${sfcIconSvg(key)}<span>${this._e(icon.label)}</span></button>`).join("")}</div></div>`).join("")}</div>`}
   _bind(){
     this.shadowRoot.querySelectorAll("select[data-k]").forEach(e => {
@@ -604,7 +724,7 @@ class SplitFlapCardEditor extends HTMLElement {
     });
     this.shadowRoot.querySelectorAll("input[data-k]").forEach(e => { e.value = String(this._v(e.dataset.k, "")); });
     this.shadowRoot.querySelectorAll("input[data-n]").forEach(e => { e.value = String(this._v(e.dataset.n, "")); });
-    this.shadowRoot.querySelectorAll("input[data-b]").forEach(e => { e.checked = this._v(e.dataset.b, true) !== false; });
+    this.shadowRoot.querySelectorAll("input[data-b]").forEach(e => { const on = this._v(e.dataset.b, !["sound", "sound_motor"].includes(e.dataset.b)); e.checked = on !== false && on !== "false"; });
     this.shadowRoot.querySelectorAll("[data-issue-field]").forEach(e => { e.value = this._issueFields[e.dataset.issueField] || ""; });
     this.shadowRoot.querySelectorAll("[data-icon]").forEach(e=>e.onclick=()=>this._set("icon",e.dataset.icon,true));this.shadowRoot.querySelectorAll("select[data-k]").forEach(e=>e.onchange=()=>this._set(e.dataset.k,e.value,true));this.shadowRoot.querySelectorAll("input[data-k]").forEach(e=>{e.oninput=()=>this._setDraft(e.dataset.k,e.value);e.onchange=()=>this._set(e.dataset.k,e.value,false);e.onblur=()=>this._set(e.dataset.k,e.value,false)});this.shadowRoot.querySelectorAll("input[data-n]").forEach(e=>{e.oninput=()=>this._numDraft(e.dataset.n,e.value);e.onchange=()=>this._num(e.dataset.n,e.value,false);e.onblur=()=>this._num(e.dataset.n,e.value,false)});this.shadowRoot.querySelectorAll("input[data-b]").forEach(e=>e.onchange=()=>this._set(e.dataset.b,e.checked,false));this.shadowRoot.querySelectorAll("[data-url]").forEach(e=>e.onclick=()=>this._openUrl(e.dataset.url));this.shadowRoot.querySelector("[data-report]")?.addEventListener("click",()=>{this._supportOpen=true;this._render()});this.shadowRoot.querySelector("[data-close-report]")?.addEventListener("click",()=>{this._supportOpen=false;this._render()});this.shadowRoot.querySelector("[data-clear-issue]")?.addEventListener("click",()=>{this._issueFields={description:"",expected:"",actual:"",console_errors:""};this._render()});this.shadowRoot.querySelector("[data-copy-issue]")?.addEventListener("click",async()=>{const text=this._issueText(),button=this.shadowRoot.querySelector("[data-copy-issue]");try{await navigator.clipboard?.writeText(text);if(button)button.textContent="Copied"}catch(error){const output=this.shadowRoot.querySelector("[data-issue-output]");if(output)output.value=text;if(button)button.textContent="Select and copy"}});this.shadowRoot.querySelector("[data-open-issue]")?.addEventListener("click",()=>{this._openUrl(`${SFC_ISSUE_URL}?title=${encodeURIComponent(`Split-Flap Card issue: ${this._source()} editor/report`)}&body=${encodeURIComponent(this._issueText())}`)});this.shadowRoot.querySelectorAll("[data-issue-field]").forEach(e=>e.oninput=()=>{this._issueFields[e.dataset.issueField]=e.value;const o=this.shadowRoot.querySelector("[data-issue-output]");if(o)o.value=this._issueText()});const d=this.shadowRoot.querySelector("details");if(d)d.ontoggle=()=>{this._advanced=d.open}}
   _updateSummary(){const s=this.shadowRoot?.querySelector("[data-preview-summary]");if(s)s.textContent=this._previewSummary();const p=this.shadowRoot?.querySelector("[data-preset-description]");if(p)p.textContent=this._presetDescription(this._v("font_preset","theme_default"))} _updateDiagnostics(){const d=this.shadowRoot?.querySelector("[data-diagnostics]");if(d)d.textContent=this._diagnosticsHtml();const o=this.shadowRoot?.querySelector("[data-issue-output]");if(o)o.value=this._issueText()}
@@ -634,7 +754,7 @@ class SplitFlapCardEditor extends HTMLElement {
       page_loop: this._v("page_loop", true),
       flip_duration: this._v("flip_duration", 460),
       flip_stagger: this._v("flip_stagger", 25),
-      step_interval: this._v("step_interval", 55),
+      step_interval: this._v("step_interval", 75),
       card_theme_key: themeKey,
       card_theme_label: cardTheme.label,
       ha_theme: String(haTheme || "unknown"),

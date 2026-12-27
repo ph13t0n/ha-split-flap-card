@@ -246,4 +246,17 @@ Built-in theme keys:
 
 ## Backwards compatibility
 
-Existing text, entity, clock, theme, charset, frame and pagination configurations remain supported. New `data_type`, icon and cycle options are additive. The legacy `step_interval` key is retained when present in older YAML, but v1.0.0 uses `cycle_duration` to control the complete intermediate sequence.
+Existing text, entity, clock, theme, charset, frame and pagination configurations remain supported. New `data_type`, icon and cycle options are additive. `step_interval` is only used with `flip_timing: mechanical`.
+
+## Sound and timing
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `sound` | boolean | `false` | One clack per flap, generated in the browser |
+| `sound_motor` | boolean | `false` | Motor hum while segments move |
+| `sound_volume` | number | `60` | 0–100 |
+| `sound_sync` | number | `0` | Delays the picture (0–400 ms) to match wireless headphones or speakers |
+| `flip_timing` | string | `total` | `total`: all segments share `cycle_duration`. `mechanical`: same time per flap, each segment stops on its own |
+| `step_interval` | number | `75` | Time per flap in mechanical timing (40–500 ms) |
+
+Browsers play sound only after the page has been tapped once.
