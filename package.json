@@ -5,7 +5,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "check": "node --check ha-split-flap-card.js && node --check src/ha-split-flap-card.js && node --check dist/ha-split-flap-card.js",
+    "check": "node --check ha-split-flap-card.js && node --check src/ha-split-flap-card.js && node --check dist/ha-split-flap-card.js && node --check scripts/monitor.js",
     "test": "node --test"
   }
 }
