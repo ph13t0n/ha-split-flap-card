@@ -205,6 +205,16 @@ flip_stagger: 25
 
 The cycle duration format is `HH:MM:SS:MS`, for example `00:00:02:500` for 2.5 seconds.
 
+## Sound
+
+```yaml
+sound: true
+flip_timing: mechanical
+step_interval: 75
+```
+
+Sound is off by default. See [configuration](docs/configuration.md#sound-and-timing) for volume, motor hum and sync.
+
 ## Pagination
 
 Pagination is optional and requires manual segment mode.
