@@ -7,6 +7,7 @@ const HOUR = 3600e3;
 const DAY = 24 * HOUR;
 const FORUM = "https://community.home-assistant.io";
 const FORUM_TOPIC = "1041326";
+const FORUM_SLUG = "split-flap-card-a-mechanical-departure-board-card-for-your-dashboard";
 const FORUM_USER = "jarvis_nocturne";
 const COLORS = { error: 0xc0392b, contact: 0xd4af5a, media: 0x9e785c };
 const BAD_RUNS = ["failure", "timed_out", "startup_failure"];
@@ -96,12 +97,17 @@ export function isOwnPage(url, author = "") {
 
 // ---------- Hämtning ----------
 
-async function request(url, options = {}) {
+async function request(url, options = {}, retry = true) {
   const res = await fetch(url, {
     ...options,
     headers: { "User-Agent": "split-flap-card-monitor (+https://github.com/ph13t0n/ha-split-flap-card)", ...options.headers },
     signal: AbortSignal.timeout(20e3),
   });
+  if (res.status === 429 && retry) {
+    const wait = Number(res.headers.get("retry-after")) || 20;
+    await new Promise((done) => setTimeout(done, Math.min(wait, 60) * 1000));
+    return request(url, options, false);
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res;
 }
@@ -164,8 +170,9 @@ function mediaSources({ repo, token, feeds }) {
   const q = encodeURIComponent;
 
   // Egna sidor och ovidkommande träffar bort; samma adress från flera källor blir en post.
-  const mentions = (items, trusted = false) =>
-    items.flatMap((item) => {
+  // "raw" är antalet hämtade före filtret och visas i loggen, så att en tom källa märks.
+  const mentions = (items, trusted = false) => {
+    const kept = items.flatMap((item) => {
       const match = relevance(item) ?? (trusted ? "maybe" : null);
       if (!match || !item.url || isOwnPage(item.url, item.author)) return [];
       return [{
@@ -173,12 +180,17 @@ function mediaSources({ repo, token, feeds }) {
         color: "media", label: match === "exact" ? "📰 Omnämnande" : "🔎 Möjligt omnämnande (kan gälla ett annat kort)",
       }];
     });
+    return Object.assign(kept, { raw: items.length });
+  };
 
   const sources = {
-    "Forumtråden": async () =>
-      (await getFeed(`${FORUM}/t/${FORUM_TOPIC}.rss`))
+    "Forumtråden": async () => {
+      const posts = await getFeed(`${FORUM}/t/${FORUM_SLUG}/${FORUM_TOPIC}.rss`);
+      const replies = posts
         .filter((p) => !isOwnPage(p.url, p.author))
-        .map((p) => ({ ...p, key: `forum:${p.url}`, color: "contact", label: "💬 Svar i forumtråden" })),
+        .map((p) => ({ ...p, key: `forum:${p.url}`, color: "contact", label: "💬 Svar i forumtråden" }));
+      return Object.assign(replies, { raw: posts.length });
+    },
     "Home Assistant-forumet": async () => {
       const found = await getJson(`${FORUM}/search.json?q=${q('"split-flap card" order:latest')}`);
       const topics = new Map((found.topics ?? []).map((t) => [t.id, t]));
@@ -215,7 +227,7 @@ function mediaSources({ repo, token, feeds }) {
           url: `https://news.ycombinator.com/item?id=${h.objectID}`, author: h.author, date: h.created_at_i * 1000,
         })),
       ),
-    Reddit: async () => mentions(await getFeed(`https://www.reddit.com/search.rss?q=${q('"split-flap card"')}&sort=new`)),
+    Reddit: async () => mentions(await getFeed(`https://www.reddit.com/r/homeassistant/search.rss?q=${q('"split-flap card"')}&restrict_sr=on&sort=new`)),
     Lemmy: async () =>
       mentions(
         (await getJson(`https://lemmy.world/api/v3/search?q=${q("split-flap card")}&type_=Posts&sort=New&limit=50`)).posts.map((p) => ({
@@ -300,7 +312,7 @@ export async function run({ state, sources, discord, now = Date.now(), keepDays 
       delete state.fails[source];
       items.push(...found.map((item) => ({ ...item, source })));
       if (wasDown) items.push(notice(`up:${source}:${now}`, `${source} svarar igen`, "", now));
-      status.push(`OK   ${source}: ${found.length}`);
+      status.push(`OK   ${source}: ${found.length}${found.raw === undefined ? "" : ` av ${found.raw} hämtade`}`);
     } catch (error) {
       state.fails[source] = (state.fails[source] ?? 0) + 1;
       if (state.fails[source] === FAILS_BEFORE_ALERT) {
