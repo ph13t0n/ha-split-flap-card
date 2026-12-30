@@ -4,7 +4,7 @@ Thank you for considering contributing to **Split-Flap Card**.
 
 Split-Flap Card is a Home Assistant Lovelace custom card that renders text, entity states, clocks, auto-paged messages, and MDI icon tokens as a mechanical split-flap display.
 
-This project is currently in alpha. Contributions, bug reports, documentation improvements, testing feedback, and feature ideas are welcome.
+Contributions, bug reports, documentation improvements, testing feedback, and feature ideas are welcome.
 
 ---
 
@@ -264,26 +264,18 @@ entity: input_text.split_flap_message
 
 ## Issue labels
 
-Common labels may include:
+Labels in use:
 
 ```text
 bug
-feature
+enhancement
+question
 documentation
-configuration
-hacs
-visual-editor
-animation
-charset
-theme
-mdi-icons
-needs-info
-needs-review
-confirmed
 duplicate
+help wanted
+good first issue
+invalid
 wontfix
-good-first-issue
-breaking-change
 ```
 
 ---

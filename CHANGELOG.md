@@ -4,6 +4,12 @@ All notable changes to **Split-Flap Card** are documented here.
 
 This project follows semantic versioning.
 
+## Unreleased
+
+- Fixed: **Report issue** now opens the bug report form with the fields filled in.
+- Fixed: reports no longer include the address of your Home Assistant.
+- If the card cannot be drawn, it shows the reason and its version instead of an empty space.
+
 ## v1.0.3 — 2026-12-27
 
 - Fixed: icons (`data_type: icon`) were shifted and clipped on the flaps.

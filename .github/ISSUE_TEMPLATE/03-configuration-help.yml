@@ -2,8 +2,7 @@ name: Configuration help
 description: Ask for help with Split-Flap Card YAML or visual editor configuration
 title: "[Config]: "
 labels:
-  - configuration
-  - needs-info
+  - question
 body:
   - type: markdown
     attributes:

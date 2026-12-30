@@ -3,7 +3,6 @@ description: Report missing, unclear, or incorrect documentation
 title: "[Docs]: "
 labels:
   - documentation
-  - needs-review
 body:
   - type: markdown
     attributes:
