@@ -1,13 +1,12 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ph13t0n/ha-split-flap-card/main/docs/assets/logo/split-flap-card-icon.svg" alt="Split-Flap Card icon" width="96">
+  <img src="https://raw.githubusercontent.com/ph13t0n/ha-split-flap-card/main/docs/assets/logo/split-flap-card_ico.png" alt="Split-Flap Card icon" width="96">
 </p>
 
 # Support
 
 This document explains how to get help with **Split-Flap Card** and how to report bugs or request features.
 
-Split-Flap Card is currently in beta.  
-The configuration API may still evolve before `v1.0.0`.
+Split-Flap Card is stable. Existing YAML keeps working within `v1.x`.
 
 ---
 
@@ -44,7 +43,7 @@ A good bug report should include:
 - Clear description of expected behavior
 - Clear description of actual behavior
 
-The visual editor includes a **Report issue** helper that can generate a structured GitHub issue draft with diagnostic information. Nothing is submitted automatically. Review the generated issue text before posting it.
+The visual editor includes a **Report issue** helper that opens the bug report form with your version, settings and YAML filled in. Web addresses are hidden, but entity names and card text are included. Nothing is submitted until you do it yourself on GitHub, so review the form first.
 
 ---
 
@@ -300,13 +299,7 @@ This is an open-source project maintained on a best-effort basis.
 
 Please be clear, respectful, and provide enough information to reproduce the issue.
 
-Incomplete reports may be marked as:
-
-```text
-needs-info
-```
-
-and may be closed if no additional information is provided.
+Incomplete reports may be closed if no additional information is provided.
 
 ---
 

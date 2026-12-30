@@ -34,6 +34,8 @@ I GitHubs webbgränssnitt: välj **Create a new branch for this commit and start
 | `Invalid regular expression flags` | Syntaxfel i JavaScript | Kör `npm run check` före push |
 | HACS: "does not have images in the Readme file" | README saknar bild | Behåll minst en bild i `README.md` |
 | CodeQL: "DOM text reinterpreted as HTML" | Text sätts in som HTML | Använd `textContent` eller `style.setProperty`, eller escapa värdet |
+| Rapportknappen öppnar ett tomt formulär | Namnen i `_issueUrl()` stämmer inte med fältens `id` i `1-bug-report.yml` | Ändra båda. `tests/report.test.js` kontrollerar det |
+| Etikett sätts inte på nya ärenden | Etiketten finns i mallen men inte i repot | Använd bara etiketter som finns under Issues → Labels |
 | Arbetsflöde visas som "disabled" | GitHub stänger av schemalagda flöden efter 60 dagar utan aktivitet | Behövs det: aktivera under Actions. Annars: ta bort filen |
 
 ## Skydda main (görs en gång)

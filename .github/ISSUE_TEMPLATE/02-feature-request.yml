@@ -2,8 +2,7 @@ name: Feature request
 description: Suggest a new feature or improvement for Split-Flap Card
 title: "[Feature]: "
 labels:
-  - feature
-  - needs-review
+  - enhancement
 body:
   - type: markdown
     attributes:

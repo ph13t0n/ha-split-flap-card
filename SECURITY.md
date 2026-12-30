@@ -8,15 +8,12 @@ Split-Flap Card is a frontend-only Home Assistant Lovelace custom card. It does 
 
 ## Supported versions
 
-This project is currently in alpha.
+The latest `v1.x` release is supported.
 
 | Version | Supported |
 |---|---|
-| `v0.1.x-alpha` | Best effort |
-| `v0.2.x-beta` | Best effort |
-| `v1.x` | Planned stable support |
-
-Before `v1.0.0`, the configuration API may change.
+| Latest `v1.x` | Yes |
+| Older versions | No, please update first |
 
 ---
 
