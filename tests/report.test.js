@@ -62,3 +62,13 @@ test("a failing render is caught and reported, and a later success clears it", t
   assert.equal(card._lastError, null);
   assert.equal(logged.mock.callCount(), 0);
 });
+
+test("the editor links to the feature form with fields that exist in it", async () => {
+  const source = await readFile(new URL("../ha-split-flap-card.js", import.meta.url), "utf8");
+  const link = source.match(/SFC_FEATURE_URL = `\$\{SFC_ISSUE_URL\}\?([^`]+)`/)[1].replaceAll("&amp;", "&");
+  const [[, file], ...fields] = [...new URLSearchParams(link)];
+  const form = await readFile(new URL(`../.github/ISSUE_TEMPLATE/${file}`, import.meta.url), "utf8");
+  assert.ok(fields.length);
+  for (const [key] of fields) assert.ok(form.includes(`    id: ${key}\n`), key);
+  assert.match(source, /data-url="\$\{SFC_FEATURE_URL\}">Suggest a feature</);
+});
