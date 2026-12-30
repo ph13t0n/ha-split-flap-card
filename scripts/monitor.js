@@ -194,7 +194,7 @@ function mediaSources({ repo, token, feeds }) {
     "Home Assistant-forumet": async () => {
       const found = await getJson(`${FORUM}/search.json?q=${q('"split-flap card" order:latest')}`);
       const topics = new Map((found.topics ?? []).map((t) => [t.id, t]));
-      return mentions(
+      const hits = mentions(
         (found.posts ?? [])
           .filter((p) => String(p.topic_id) !== FORUM_TOPIC)
           .map((p) => ({
@@ -202,6 +202,7 @@ function mediaSources({ repo, token, feeds }) {
             url: `${FORUM}/t/${p.topic_id}/${p.post_number}`, author: p.username, date: Date.parse(p.created_at),
           })),
       );
+      return Object.assign(hits, { raw: (found.posts ?? []).length });
     },
     "GitHub, andras ärenden": async () => {
       const items = [];
@@ -213,13 +214,6 @@ function mediaSources({ repo, token, feeds }) {
         title: i.title, text: i.body, url: i.html_url, author: i.user?.login, date: Date.parse(i.created_at),
       })), true);
     },
-    "GitHub, andras kod": async () =>
-      mentions(
-        (await getJson(`https://api.github.com/search/code?q=${q(`"${repo}"`)}&per_page=100`, headers)).items.map((i) => ({
-          title: `${i.repository.full_name}: ${i.path}`, text: `Länkar till ${repo}`,
-          url: `${i.repository.html_url}/blob/HEAD/${i.path}`, author: i.repository.owner.login, date: null,
-        })),
-      ),
     "Hacker News": async () =>
       mentions(
         (await getJson(`https://hn.algolia.com/api/v1/search_by_date?query=${q('"split-flap card"')}`)).hits.map((h) => ({
@@ -227,7 +221,6 @@ function mediaSources({ repo, token, feeds }) {
           url: `https://news.ycombinator.com/item?id=${h.objectID}`, author: h.author, date: h.created_at_i * 1000,
         })),
       ),
-    Reddit: async () => mentions(await getFeed(`https://www.reddit.com/r/homeassistant/search.rss?q=${q('"split-flap card"')}&restrict_sr=on&sort=new`)),
     Lemmy: async () =>
       mentions(
         (await getJson(`https://lemmy.world/api/v3/search?q=${q("split-flap card")}&type_=Posts&sort=New&limit=50`)).posts.map((p) => ({

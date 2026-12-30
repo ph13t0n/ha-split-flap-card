@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  checkWebhook, emptyState, escapeMarkdown, inactivityNotice, isOwnPage, parseFeed, relevance, run, toEmbed,
+  checkWebhook, discordClient, emptyState, escapeMarkdown, inactivityNotice, isOwnPage, parseFeed, relevance, run, toEmbed,
 } from "../scripts/monitor.js";
 
 const NOW = Date.parse("2027-01-10T12:00:00Z");
@@ -91,4 +91,16 @@ test("only accepts a Discord webhook address", () => {
 test("warns before GitHub pauses the schedule", () => {
   assert.equal(inactivityNotice(NOW - 10 * DAY, NOW).length, 0);
   assert.equal(inactivityNotice(NOW - 52 * DAY, NOW).length, 1);
+});
+
+test("posts to Discord without pinging anyone and waits out rate limits", async (t) => {
+  const calls = [];
+  const replies = [new Response("", { status: 429, headers: { "retry-after": "0.01" } }), Response.json({ id: "42" }), new Response(null, { status: 404 })];
+  t.mock.method(globalThis, "fetch", async (url, options) => { calls.push({ url, ...options }); return replies.shift(); });
+  const discord = discordClient("https://discord.com/api/webhooks/1/a");
+  assert.equal(await discord.send(toEmbed(item("k"))), "42");
+  await discord.remove("42");
+  assert.equal(calls.length, 3);
+  assert.deepEqual(JSON.parse(calls[1].body).allowed_mentions, { parse: [] });
+  assert.equal(calls[2].url, "https://discord.com/api/webhooks/1/a/messages/42");
 });

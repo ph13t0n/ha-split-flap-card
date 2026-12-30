@@ -11,7 +11,7 @@
 | Kontroller som misslyckas | Build check, HACS validation | Direkt |
 | Pull requests, kodkommentarer, CodeQL-varningar | GitHub | Inom ungefär en timme |
 | Svar i forumtråden | Home Assistant Community | Inom ungefär 6 timmar |
-| Omnämnanden | HA-forumet, GitHub, Hacker News, Reddit, Lemmy, Google Nyheter, Bing | Inom ungefär 6 timmar |
+| Omnämnanden | HA-forumet, andras ärenden på GitHub, Hacker News, Lemmy, Google Nyheter, Bing | Inom ungefär 6 timmar |
 
 "Direkt" betyder någon minut. GitHubs schema kan bli försenat.
 
@@ -31,7 +31,7 @@ Adressen är en hemlighet: den som har den kan skriva i kanalen. Lägg den aldri
 
 ## Bredare bevakning (valfritt)
 
-Google Alerts kan hitta bloggar och videor som de andra källorna missar.
+Reddit och GitHubs kodsökning nekar anrop från GitHub Actions (testat 2026-12-30), och YouTube kräver en egen nyckel. De bevakas därför inte direkt. Google Alerts kan täcka en del av det, och även bloggar.
 
 1. Skapa en alert på `"ha-split-flap-card"` och en på `"split-flap card" "home assistant"` på [google.com/alerts](https://www.google.com/alerts). Välj **Leverera till: RSS-flöde**.
 2. Kopiera flödenas adresser.
