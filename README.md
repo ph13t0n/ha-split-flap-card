@@ -265,6 +265,10 @@ page_loop: true
 
 The visual editor also exposes typography, alignment, frame, segment dimensions, colors and advanced styling.
 
+## Community library
+
+Share and reuse looks through the [Split-Flap Card Library](https://ph13t0n.github.io/split-flap-card-library/). In the card editor, open **Library** to copy your look, apply someone else's, or save looks in your browser. Only colours and animation are shared, never your text or entities.
+
 ## Themes
 
 Built-in themes include:
