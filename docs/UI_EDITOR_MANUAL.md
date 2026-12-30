@@ -174,7 +174,7 @@ page_loop: true
 
 The Preview status section summarizes the current source, data type, segment count, frame and depth.
 
-The Support section shows local diagnostics and provides links to documentation and GitHub. The Report issue helper generates issue text locally; review it before opening GitHub.
+The Support section shows local diagnostics and provides links to documentation and GitHub. The Report issue helper generates issue text locally; review it before opening GitHub. Suggest a feature opens the feature request form with only the card version filled in.
 
 ## Accessibility and readability
 

@@ -2,7 +2,7 @@
 
 A Home Assistant Lovelace custom card for mechanical split-flap displays.
 
-> **Status: Stable — v1.0.3**
+> **Status: Stable — v1.0.4**
 >
 > Install it from link in the Home Assistant Marketplace, or as a HACS custom repository.
 
