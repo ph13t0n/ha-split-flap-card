@@ -23,6 +23,7 @@ I GitHubs webbgränssnitt: välj **Create a new branch for this commit and start
 | Build check | `.github/workflows/build.yml` | Syntax, identiska kopior och tester |
 | HACS validation | `.github/workflows/hacs-validation.yml` | HACS krav på repot |
 | CodeQL | Inställd under Settings → Code security | Säkerhetsanalys |
+| Monitor | `.github/workflows/monitor.yml` | Ingen kontroll: skickar händelser till Discord, se [monitoring.md](monitoring.md) |
 
 ## Felsökning
 

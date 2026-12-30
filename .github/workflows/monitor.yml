@@ -1,0 +1,74 @@
+# Skickar felrapporter, kommentarer, trasiga kontroller och omnämnanden till Discord.
+# Eget flöde, eftersom det behöver en hemlighet och ett schema som kontrollerna inte ska ha.
+name: Monitor
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  workflow_run:
+    workflows: [Build check, HACS validation]
+    types: [completed]
+  workflow_dispatch:
+  # Testkörning utan Discord när själva övervakningen ändras.
+  pull_request:
+    paths:
+      - scripts/monitor.js
+      - .github/workflows/monitor.yml
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+  security-events: read
+
+concurrency:
+  group: monitor-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+
+jobs:
+  monitor:
+    # Lyckade kontroller behöver inte väcka övervakningen.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DRY_RUN: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Restore memory
+        if: env.DRY_RUN != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: monitor-state.json
+          key: monitor-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: monitor-state-
+
+      - name: Check sources and notify Discord
+        run: node scripts/monitor.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          MONITOR_FEEDS: ${{ vars.MONITOR_FEEDS }}
+          MONITOR_DRY_RUN: ${{ env.DRY_RUN }}
+          # Externa sajter frågas var sjätte timme, GitHub varje gång.
+          MONITOR_MEDIA: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' }}
+
+      - name: Save memory
+        if: always() && env.DRY_RUN != 'true' && hashFiles('monitor-state.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: monitor-state.json
+          key: monitor-state-${{ github.run_id }}-${{ github.run_attempt }}
